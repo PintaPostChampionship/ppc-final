@@ -8565,9 +8565,17 @@ const App = () => {
 
       const sortedByPints = [...playerRows].sort((a, b) => b.pints - a.pints);
 
+      const expectedMatches = (activePlayers.length * (activePlayers.length - 1) / 2) * perOpp;
+      const playedForProgress = playedInThisDiv.length;
+      const progressPercent = expectedMatches > 0
+        ? Math.min(100, Math.round((playedForProgress / expectedMatches) * 100))
+        : 0;
+
       return {
         division,
         players: players.length,
+        expectedMatches,
+        progressPercent,
         gamesPlayed: matches.filter(m =>
           m.division_id === division.id &&
           m.tournament_id === selectedTournament.id &&
@@ -8821,7 +8829,7 @@ const App = () => {
 
                   {/* Division Cards */}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-                    {divisionsData.map(({ division, players, gamesPlayed, totalPints, leader, topPintsPlayer }) => (
+                    {divisionsData.map(({ division, players, gamesPlayed, expectedMatches, progressPercent, totalPints, leader, topPintsPlayer }) => (
                       <div
                         key={division.id}
                         className="bg-white rounded-xl shadow-lg overflow-hidden cursor-pointer hover:shadow-xl transition duration-300"
@@ -8854,6 +8862,34 @@ const App = () => {
                               <div className="text-sm text-gray-600">Pintas Máximas</div>
                             </div>
                           </div>
+
+                          {/* Avance de partidos de la división */}
+                          <div className="mb-4">
+                            <div className="flex items-center justify-between text-xs text-gray-600 mb-1">
+                              <span>Avance de partidos</span>
+                              <span className="font-semibold text-gray-800">
+                                {gamesPlayed}/{expectedMatches} · {progressPercent}%
+                              </span>
+                            </div>
+                            <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                                style={{ width: `${progressPercent}%` }}
+                              />
+                            </div>
+                          </div>
+
+                          {(() => {
+                            const captain = division.captain_profile_id
+                              ? profiles.find(p => p.id === division.captain_profile_id)
+                              : null;
+                            return captain ? (
+                              <div className="bg-emerald-50 p-3 rounded-lg mb-4">
+                                <div className="text-sm text-emerald-800">Capitán</div>
+                                <div className="font-semibold text-emerald-900">{uiName(captain.name)}</div>
+                              </div>
+                            ) : null;
+                          })()}
 
                           {leader && (
                             <div className="bg-yellow-50 p-3 rounded-lg mb-4">
@@ -11667,8 +11703,20 @@ const App = () => {
                   </div>
                 </div>
 
+                {(() => {
+                  const divCaptain = selectedDivision.captain_profile_id
+                    ? profiles.find(p => p.id === selectedDivision.captain_profile_id)
+                    : null;
+                  return divCaptain ? (
+                    <div className="mt-6 bg-emerald-50 p-4 rounded-lg">
+                      <div className="text-sm text-emerald-800">Capitán</div>
+                      <div className="font-semibold text-emerald-900">{uiName(divCaptain.name)}</div>
+                    </div>
+                  ) : null;
+                })()}
+
                 {divLeader && (
-                  <div className="mt-6 bg-yellow-50 p-4 rounded-lg">
+                  <div className={`${selectedDivision.captain_profile_id ? 'mt-4' : 'mt-6'} bg-yellow-50 p-4 rounded-lg`}>
                     <div className="text-sm text-yellow-800">Líder Actual</div>
                     <div className="font-semibold text-yellow-900">{divLeader.name}</div>
                     <div className="text-sm text-yellow-700">{divLeader.points} puntos</div>
