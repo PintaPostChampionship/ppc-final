@@ -8192,8 +8192,30 @@ const App = () => {
                     <p className="text-xs sm:text-sm text-emerald-50/90 mt-0.5">
                       {yaInscrito
                         ? 'Toca para ver los inscritos y las bases del torneo.'
-                        : 'Torneo abierto para todos. Cupos limitados (16). ¡Inscríbete antes del 26 de noviembre!'}
+                        : 'Torneo abierto para todos. ¡Inscríbete antes del 26 de noviembre!'}
                     </p>
+                    {(() => {
+                      const MAX = 16;
+                      const inscritos = forestCupProfileIds.length;
+                      const quedan = Math.max(MAX - inscritos, 0);
+                      return (
+                        <div className="mt-2 flex items-center gap-2">
+                          <div className="h-1.5 flex-1 max-w-[180px] rounded-full bg-white/25 overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-white"
+                              style={{ width: `${Math.min((inscritos / MAX) * 100, 100)}%` }}
+                            />
+                          </div>
+                          <span className="text-[11px] sm:text-xs font-semibold text-white">
+                            {quedan === 0
+                              ? `Cupos llenos · ${inscritos - MAX > 0 ? `${inscritos - MAX} en espera` : 'lista de espera abierta'}`
+                              : quedan <= 4
+                                ? `¡Quedan solo ${quedan} cupos! (${inscritos}/${MAX})`
+                                : `${inscritos}/${MAX} inscritos · ${quedan} cupos disponibles`}
+                          </span>
+                        </div>
+                      );
+                    })()}
                   </div>
                   <span className="shrink-0 hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-emerald-700 text-sm font-bold shadow-sm">
                     {yaInscrito ? 'Ver inscripciones' : 'Inscribirme'}
