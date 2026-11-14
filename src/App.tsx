@@ -8180,7 +8180,7 @@ const App = () => {
                 onClick={() => { window.location.hash = 'forest-cup-registro'; setShowForestCupPage(true); }}
                 className="w-full mb-8 text-left rounded-2xl overflow-hidden shadow-lg border border-emerald-300/40 bg-gradient-to-r from-emerald-600 via-green-600 to-emerald-700 hover:from-emerald-500 hover:via-green-500 hover:to-emerald-600 transition active:scale-[0.99]"
               >
-                <div className="flex items-center gap-4 px-5 sm:px-6 py-4">
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-3 px-5 sm:px-6 py-4">
                   <span className="text-3xl sm:text-4xl shrink-0">🌳</span>
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-100/90">
@@ -8217,8 +8217,8 @@ const App = () => {
                       );
                     })()}
                   </div>
-                  <span className="shrink-0 hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-emerald-700 text-sm font-bold shadow-sm">
-                    {yaInscrito ? 'Ver inscripciones' : 'Inscribirme'}
+                  <span className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl bg-white text-emerald-700 text-sm font-bold shadow-sm">
+                    {yaInscrito ? 'Revisa los inscritos' : 'Inscríbete aquí'}
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
                   </span>
                 </div>
