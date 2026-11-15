@@ -1294,7 +1294,12 @@ const App = () => {
           t.format === 'league' &&
           !isCalibrationTournamentByName(t.name)
         );
-        const joinableTournamentIds = joinableTournaments.map(t => t.id);
+        // Una inscripción en Calibraciones activa también cuenta (si no, el modal
+        // le aparecería en cada login a los jugadores nuevos de calibración).
+        const activeCalibrationIds = tournaments
+          .filter(t => t.status === 'active' && isCalibrationTournamentByName(t.name))
+          .map(t => t.id);
+        const joinableTournamentIds = [...joinableTournaments.map(t => t.id), ...activeCalibrationIds];
         const hasActiveReg = registrations.some(r =>
           r.profile_id === userProfile.id && joinableTournamentIds.includes(r.tournament_id)
         );
@@ -6137,7 +6142,10 @@ const App = () => {
                       required
                     >
                       <option value="">Seleccionar Torneo</option>
-                      {(tournaments || []).map(t => (
+                      {(tournaments || [])
+                        // Solo torneos activos de liga (incluye Calibraciones); oculta históricos y copas
+                        .filter(t => t.status === 'active' && t.format !== 'knockout')
+                        .map(t => (
                         <option key={t.id} value={t.id}>
                           {t.name}
                         </option>
@@ -6156,11 +6164,17 @@ const App = () => {
                       <option value="">Seleccionar División</option>
                       {(divisions || [])
                         .filter(d => d.tournament_id === pickedTournamentId)
-                        .map(d => (
-                          <option key={d.id} value={d.id}>
-                            {d.name}
-                          </option>
-                        ))}
+                        .map(d => {
+                          const count = (registrations || []).filter(r =>
+                            r.division_id === d.id && r.status !== 'retired'
+                          ).length;
+                          const isFull = d.capacity ? count >= d.capacity : false;
+                          return (
+                            <option key={d.id} value={d.id} disabled={isFull}>
+                              {d.name}{isFull ? ' (sin cupos)' : ''}
+                            </option>
+                          );
+                        })}
                     </select>
                   </div>
                     <div>
