@@ -69,7 +69,17 @@ export const highlightPhotos = [
     alt: 'Final PPC versión 4',
     caption: '',
   },
+
+  // PPC 5 – Foto 1 a 7
+  ...[1, 2, 3, 4, 5, 6, 7].map(n => ({
+    src: `${PHOTOS_BASE_PATH}/PPC5-Foto${n}.jpeg`,
+    alt: 'Final PPC versión 5',
+    caption: '',
+  })),
 ];
+
+// Foto de fondo del hero de la home ("Bienvenidos")
+export const HOME_HERO_PHOTO = `${PHOTOS_BASE_PATH}/PPC5-Foto6.jpeg`;
 
 export const BOOKING_VENUES = {
   highbury: {

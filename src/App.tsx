@@ -23,7 +23,7 @@ import { getPlayerStatsSummaryAll, getLeagueRegistrationsForPlayer, getLastLeagu
 import { toTitleCase, uiName, capitaliseFirst, divisionLogoSrc, divisionColors, divisionIcon, tournamentLogoSrc, hofLeagueFromTournamentName, hofLeagueLabel, hofDivisionKey, hofDivisionLabel, hofYearFromTournament } from './lib/displayUtils';
 import { dataURItoBlob, dataURLtoFile, resizeImage, avatarSrc, hasExplicitAvatar } from './lib/imageUtils';
 import { compressAvailability, decompressAvailability, savePending, loadPending, clearPending, migrateLocalToSession, PENDING_KEY } from './lib/onboardingUtils';
-import { BUSCAR_CLASES_ALLOWED_ID, DASHBOARD_ALLOWED_IDS, PHOTOS_BASE_PATH, highlightPhotos, BOOKING_VENUES, HIDDEN_TOURNAMENT_IDS } from './lib/constants';
+import { BUSCAR_CLASES_ALLOWED_ID, DASHBOARD_ALLOWED_IDS, PHOTOS_BASE_PATH, highlightPhotos, BOOKING_VENUES, HIDDEN_TOURNAMENT_IDS, HOME_HERO_PHOTO } from './lib/constants';
 import { PlayerShowcaseCard } from './components/PlayerShowcaseCard';
 import { BracketView, advanceWinner } from './components/BracketView';
 import { NavPlayerSearch } from './components/NavPlayerSearch';
@@ -8149,9 +8149,26 @@ const App = () => {
         </header>
         {renderNavMenu()}
 
+        {/* Hero con foto de fondo (alertas + Bienvenidos + inscripciones) */}
+        <section className="relative overflow-hidden">
+          {/* Foto + overlays; la máscara funde el borde inferior con el verde de la web */}
+          <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,black_70%,transparent)] [-webkit-mask-image:linear-gradient(to_bottom,black_70%,transparent)]">
+            <img
+              src={HOME_HERO_PHOTO}
+              alt=""
+              aria-hidden="true"
+              fetchPriority="high"
+              className="absolute inset-0 w-full h-full object-cover object-[center_62%]"
+            />
+            {/* Oscurece arriba (texto sobre el cielo) y un poco abajo (tarjeta de inscripciones) */}
+            <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/30 to-black/40" />
+          </div>
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-6 sm:pb-10 min-h-[660px] sm:min-h-[580px] lg:min-h-[640px] flex flex-col justify-between">
+          <div>
         {/* Push notification opt-in banner */}
         {currentUser && pushSupported && pushPermission === 'default' && !pushSubscribed && !pushBannerDismissed && (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+          <div className="mb-6">
             <div className="bg-white/90 backdrop-blur rounded-xl shadow-md p-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <span className="text-2xl shrink-0">🔔</span>
@@ -8178,11 +8195,19 @@ const App = () => {
             </div>
           </div>
         )}
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-white mb-4">Bienvenidos a la Pinta Post Championship</h2>
-            <p className="text-white text-lg opacity-90">Selecciona un torneo para ver divisiones y detalles de jugadores</p>
+          <div className="relative isolate text-center pt-6 sm:pt-8 mb-8">
+            {/* Scrim suave solo detrás del texto (no oscurece a la gente) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 -inset-y-4 -z-10 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.45),transparent_70%)]"
+            />
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white mb-4 text-balance [text-shadow:0_2px_12px_rgba(0,0,0,0.6)]">
+              Bienvenidos a la Pinta Post Championship
+            </h2>
+            <p className="text-base sm:text-lg font-medium text-white text-balance [text-shadow:0_1px_2px_rgba(0,0,0,0.85),0_0_14px_rgba(0,0,0,0.55)]">
+              Selecciona un torneo para ver divisiones y detalles de jugadores
+            </p>
+          </div>
           </div>
 
           {/* 🌳 Forest Cup — banner de inscripciones (el torneo aún no se muestra en la grilla) */}
@@ -8239,7 +8264,10 @@ const App = () => {
               </button>
             );
           })()}
+        </div>
+        </section>
 
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             {/* Tournament Selection */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
             {visibleTournaments.map(tournament => {
