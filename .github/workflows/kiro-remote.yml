@@ -118,17 +118,29 @@ jobs:
       - name: Run Kiro headless
         env:
           KIRO_API_KEY: ${{ secrets.KIRO_API_KEY }}
+          # Acceso a Supabase (REST) para que Kiro pueda consultar/escribir datos
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           TRUST_FLAG="--trust-all-tools"
           if [ "${{ inputs.trust_level }}" = "read-only" ]; then
             TRUST_FLAG="--trust-tools=read,grep"
           fi
 
+          DB_HINT="Tienes acceso a la base Supabase del PPC vía REST con curl: URL en \$SUPABASE_URL y key en \$SUPABASE_SERVICE_ROLE_KEY (headers 'apikey' y 'Authorization: Bearer'). Ej: curl -s \"\$SUPABASE_URL/rest/v1/tournament_registrations?tournament_id=eq.<id>&select=*\" -H \"apikey: \$SUPABASE_SERVICE_ROLE_KEY\" -H \"Authorization: Bearer \$SUPABASE_SERVICE_ROLE_KEY\". Nunca imprimas la key. Respeta las reglas de .kiro/steering/remote-safety.md (nunca DELETE ni DROP)."
+          if [ "${{ inputs.trust_level }}" = "read-only" ]; then
+            DB_HINT="$DB_HINT Modo SOLO LECTURA: solo GET, no hagas POST/PATCH/DELETE."
+          fi
+
           # Build prompt with Supabase context if available
-          FULL_PROMPT="${{ inputs.prompt }}"
+          FULL_PROMPT="${DB_HINT}
+
+          Instrucción: ${{ inputs.prompt }}"
           if [ "${{ steps.supabase.outputs.has_context }}" = "true" ] && [ -f .supabase_context.txt ]; then
             CONTEXT=$(cat .supabase_context.txt)
-            FULL_PROMPT="Tengo estos datos de Supabase pre-consultados para ti:
+            FULL_PROMPT="${DB_HINT}
+
+          Tengo estos datos de Supabase pre-consultados para ti:
 
           ${CONTEXT}
 
@@ -152,12 +164,13 @@ jobs:
           git config user.name "kiro-bot"
           git config user.email "kiro-bot@users.noreply.github.com"
 
-          # Clean up temp files
-          rm -f .supabase_context.txt .kiro_output.txt
+          # Clean up temp files (.kiro_output.txt se conserva para Telegram/PR, pero no se commitea)
+          rm -f .supabase_context.txt
           git checkout -- .kiro/settings/mcp.json 2>/dev/null || true
           rm -f .kiro/settings/mcp.json
 
           git add -A
+          git reset -q -- .kiro_output.txt 2>/dev/null || true
           if git diff --staged --quiet; then
             echo "📭 Sin cambios — nada que commitear"
             exit 0
