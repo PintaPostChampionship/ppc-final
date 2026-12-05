@@ -204,3 +204,14 @@ export function hofYearFromTournament(name: string, endDate?: string | null, sta
   const m = (name || '').match(/(20\d{2})/);
   return m ? m[1] : 'Sin fecha';
 }
+
+/** Orden de prioridad de las divisiones: Oro, Plata, Bronce, Cobre, Hierro, Diamante y el resto. */
+export function divisionRank(name?: string | null): number {
+  const order = ['oro', 'plata', 'bronce', 'cobre', 'hierro', 'diamante'];
+  const i = order.indexOf((name || '').trim().toLowerCase());
+  return i === -1 ? 99 : i + 1;
+}
+
+export function compareDivisions(a: { name?: string | null }, b: { name?: string | null }): number {
+  return divisionRank(a.name) - divisionRank(b.name) || (a.name || '').localeCompare(b.name || '', 'es');
+}

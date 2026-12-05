@@ -10,6 +10,8 @@ const CLOSE_DATE_LABEL = '26 de noviembre, 2026';
 
 interface ForestCupRegistrationProps {
   currentUser: Profile | null;
+  /** Se maneja desde Gestión → Torneos. */
+  isOpen: boolean;
   onBack: () => void;
 }
 
@@ -24,6 +26,7 @@ interface Participant {
 
 export function ForestCupRegistration({
   currentUser,
+  isOpen,
   onBack,
 }: ForestCupRegistrationProps) {
   const [participants, setParticipants] = useState<Participant[]>([]);
@@ -149,7 +152,7 @@ export function ForestCupRegistration({
           <div className="h-1.5 bg-gradient-to-r from-emerald-400 via-green-500 to-emerald-400" />
           <div className="px-6 sm:px-8 py-8 text-center">
             <p className="text-sm font-semibold text-emerald-700 uppercase tracking-wider mb-2">
-              Inscripciones abiertas
+              {isOpen ? 'Inscripciones abiertas' : 'Inscripciones cerradas'}
             </p>
             <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-1">
               Forest Cup
@@ -284,7 +287,9 @@ export function ForestCupRegistration({
           </div>
 
           {/* Action */}
-          {currentUser ? (
+          {!isOpen && !isRegistered ? (
+            <p className="text-center text-sm text-gray-500">Las inscripciones están cerradas.</p>
+          ) : currentUser ? (
             <div className="flex flex-col items-center gap-3">
               {!isRegistered ? (
                 <>

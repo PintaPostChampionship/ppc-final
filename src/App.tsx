@@ -31,6 +31,7 @@ import { NavTournamentsSection } from './components/NavTournamentsSection';
 import { PhotoCarousel3D } from './components/PhotoCarousel3D';
 import { GoatRegistration } from './components/GoatRegistration';
 import { ForestCupRegistration } from './components/ForestCupRegistration';
+import { isRegistrationOpen, isClosedError } from './lib/organizerUtils';
 import { StreamingGuide } from './components/StreamingGuide';
 import FinalsPreview from './components/FinalsPreview';
 import LiveOverlay from './components/LiveScoreboard/LiveOverlay';
@@ -1279,7 +1280,7 @@ const App = () => {
       // el jugador no tenga inscripción activa (hay que esperar la nueva temporada).
       if (userProfile && registrations.length > 0) {
         const joinableTournaments = tournaments.filter(t =>
-          t.status === 'active' &&
+          isRegistrationOpen(t) &&
           t.format === 'league' &&
           !isCalibrationTournamentByName(t.name)
         );
@@ -1695,8 +1696,33 @@ const App = () => {
     !isGuest &&
     (bookingAdmins?.some?.(a => String(a.profile_id) === uid) === true);
 
-  // Dashboard access: admin, hardcoded IDs, or captain of any division in an active tournament
+  // Organizador: lo decide la BD (admin o tabla organizers). Ante error, sin acceso.
+  const [isOrganizer, setIsOrganizer] = useState(false);
+  useEffect(() => {
+    setIsOrganizer(false);
+    if (!uid || isGuest) return;
+    let cancelled = false;
+    supabase.rpc('is_organizer').then(({ data, error }) => {
+      if (!cancelled) setIsOrganizer(!error && data === true);
+    });
+    return () => { cancelled = true; };
+  }, [uid, isGuest]);
+
+  // Recarga ligera tras un cambio del panel (sin pantalla de carga, no se pierde la vista).
+  const reloadOrganizerData = async () => {
+    await fetchTournamentsAndDivisions();
+    const [regs, allMatches] = await Promise.all([
+      supabase.from('tournament_registrations').select('*'),
+      fetchAllRows<Match>('matches'),
+    ]);
+    if (regs.error) throw regs.error;
+    setRegistrations(regs.data as Registration[]);
+    setMatches(allMatches);
+  };
+
+  // Dashboard access: admin, organizer, hardcoded IDs, or captain of any division in an active tournament
   const canSeeDashboard: boolean =
+    isOrganizer ||
     currentUser?.role === 'admin' ||
     DASHBOARD_ALLOWED_IDS.includes(currentUser?.id ?? '') ||
     divisions.some(d => d.captain_profile_id === currentUser?.id &&
@@ -2545,19 +2571,27 @@ const App = () => {
       if (rpcErr) throw rpcErr;
 
       // 3) forzar status = 'played'
-      const { error: upErr } = await supabase
-        .from('matches')
-        .update({
-          status: 'played',
-          anecdote: editedMatchData.anecdote?.trim() || null,
-        })
-        .eq('id', editingMatch.id)
-        .select('id')
-        .single();
+      // Organizador (no admin) que no juega el partido: la base solo se lo permite por su función.
+      const { error: upErr } = actsAsOrganizer(editingMatch)
+        ? await supabase.rpc('org_finish_match', {
+            p_match_id: editingMatch.id,
+            p_anecdote: editedMatchData.anecdote ?? '',
+          })
+        : await supabase
+            .from('matches')
+            .update({
+              status: 'played',
+              anecdote: editedMatchData.anecdote?.trim() || null,
+            })
+            .eq('id', editingMatch.id)
+            .select('id')
+            .single();
       if (upErr) throw upErr;
 
       // 🔹 Avanzar ganador en brackets (knockout tournaments OR playoff matches in league)
-      if (selectedTournament?.format === 'knockout' || editingMatch.phase === 'finals_main') {
+      // Se mira el torneo del partido: desde el panel no hay torneo seleccionado.
+      const isKnockout = tournaments.find(t => t.id === editingMatch.tournament_id)?.format === 'knockout';
+      if (isKnockout || editingMatch.phase === 'finals_main') {
         await advanceWinner(
           {
             ...editingMatch,
@@ -2581,6 +2615,11 @@ const App = () => {
   };
 
 
+
+  /** Organizador sin rol admin editando un partido ajeno. */
+  const actsAsOrganizer = (m: Match) =>
+    isOrganizer && currentUser?.role !== 'admin' &&
+    currentUser?.id !== m.home_player_id && currentUser?.id !== m.away_player_id;
 
   function openEditSchedule(m: Match) {
     const locName = locations.find(l => l.id === m.location_id)?.name || '';
@@ -2641,18 +2680,27 @@ const App = () => {
       setLoading(true);
 
       // Control básico de concurrencia: solo si sigue pending/scheduled
-      const { error, data } = await supabase
-        .from('matches')
-        .update({
-          date: editedSchedule.date,
-          time: editedSchedule.time,
-          time_block: timeBlock,
-          location_id: newLocId,
-          location_details: editedSchedule.location_details
-        })
-        .eq('id', editingSchedule.id)
-        .in('status', ['pending', 'scheduled'])
-        .select('id'); // para saber si afectó fila
+      const { error, data } = actsAsOrganizer(editingSchedule)
+        ? await supabase.rpc('org_set_match_schedule', {
+            p_match_id: editingSchedule.id,
+            p_date: editedSchedule.date,
+            p_time: editedSchedule.time,
+            p_time_block: timeBlock,
+            p_location_id: newLocId,
+            p_location_details: editedSchedule.location_details,
+          }).then(r => ({ error: r.error, data: r.error ? null : [{ id: editingSchedule.id }] }))
+        : await supabase
+            .from('matches')
+            .update({
+              date: editedSchedule.date,
+              time: editedSchedule.time,
+              time_block: timeBlock,
+              location_id: newLocId,
+              location_details: editedSchedule.location_details
+            })
+            .eq('id', editingSchedule.id)
+            .in('status', ['pending', 'scheduled'])
+            .select('id'); // para saber si afectó fila
 
       if (error) throw error;
       if (!data || data.length === 0) {
@@ -2913,7 +2961,9 @@ const App = () => {
         tournament_id: pending.tournament_id,
         division_id: pending.division_id
       }).single();
-      if (insErr) {
+      if (isClosedError(insErr)) {
+        alert('Las inscripciones de ese torneo ya cerraron.');
+      } else if (insErr) {
         console.error('Auto-registration insert failed:', insErr);
         return; // deja el localStorage para reintentar en el próximo login
       }
@@ -2967,7 +3017,7 @@ const App = () => {
   async function fetchTournamentsAndDivisions() {
     const { data: ts, error: tErr } = await supabase
       .from('tournaments')
-      .select('id,name,season,start_date,end_date,status,format,sort_order')
+      .select('id,name,season,start_date,end_date,league_end_date,status,format,sort_order,registration_open,registration_deadline')
       .order('sort_order', { ascending: true })
       .order('start_date', { ascending: false });
 
@@ -3043,7 +3093,8 @@ const App = () => {
       const { error: regErr } = await supabase.from('tournament_registrations').insert({
         profile_id: uid, tournament_id: onboarding.tournament_id, division_id: onboarding.division_id
       }).single();
-      if (regErr) throw regErr;
+      if (regErr && !isClosedError(regErr)) throw regErr;
+      if (regErr) alert('Las inscripciones de ese torneo ya cerraron.');
     }
 
     // 4) Availability (evita ON CONFLICT: borramos y reinsertamos)
@@ -3136,7 +3187,8 @@ const App = () => {
               division_id: onboarding.division_id,
               profile_id: userId,
             }, { onConflict: 'tournament_id,profile_id' });
-          if (directErr) throw directErr;
+          if (directErr && !isClosedError(directErr)) throw directErr;
+          if (directErr) alert('Las inscripciones de ese torneo ya cerraron. Tu perfil se guardó igual.');
         }
       }
 
@@ -3457,7 +3509,7 @@ const App = () => {
             <NavPlayerSearch
               profiles={profiles}
               registrations={registrations}
-              tournaments={tournaments}
+              tournaments={tournaments.filter(t => t.status !== 'draft')}
               divisions={divisions}
               onSelect={(player: Profile, tournament: Tournament, division: Division) => {
                 resetNav();
@@ -3797,7 +3849,7 @@ const App = () => {
     const userTournaments = registrations
       .filter(r => r.profile_id === profileId)
       .map(r => tournaments.find(t => t.id === r.tournament_id))
-      .filter(Boolean) as Tournament[];
+      .filter((t): t is Tournament => !!t && t.status !== 'draft');
 
     // Excluir Cups (PPC Cup, etc.)
     const nonCup = userTournaments.filter(t => !isCupTournament(t));
@@ -6132,8 +6184,8 @@ const App = () => {
                     >
                       <option value="">Seleccionar Torneo</option>
                       {(tournaments || [])
-                        // Solo torneos activos de liga (incluye Calibraciones); oculta históricos y copas
-                        .filter(t => t.status === 'active' && t.format !== 'knockout')
+                        // Solo ligas con inscripción abierta (incluye Calibraciones); las copas van aparte
+                        .filter(t => isRegistrationOpen(t) && t.format !== 'knockout')
                         .map(t => (
                         <option key={t.id} value={t.id}>
                           {t.name}
@@ -7607,6 +7659,7 @@ const App = () => {
   if (showForestCupPage) {
     return (
       <ForestCupRegistration
+        isOpen={tournaments.some(t => t.id === 'ce2b5e25-ff7b-4222-bf4c-c70aa8f5c6a2' && isRegistrationOpen(t))}
         currentUser={currentUser}
         onBack={() => {
           window.location.hash = '';
@@ -7640,6 +7693,11 @@ const App = () => {
         registrations={registrations}
         profiles={profiles}
         onBack={() => setShowAdminDashboard(false)}
+        isOrganizer={isOrganizer}
+        isAdmin={currentUser?.role === 'admin'}
+        onDataChanged={reloadOrganizerData}
+        onEditSchedule={openEditSchedule}
+        onEditResult={openEditResult}
       />
     );
   }
@@ -8295,10 +8353,13 @@ const App = () => {
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg"
                   >
                     <option value="">Seleccionar...</option>
-                    {tournaments.filter(t => t.status === 'active').map(t => (
+                    {tournaments.filter(t => isRegistrationOpen(t)).map(t => (
                       <option key={t.id} value={t.id}>{t.name}</option>
                     ))}
                   </select>
+                  {!tournaments.some(t => isRegistrationOpen(t)) && (
+                    <p className="text-xs text-amber-800 mt-2">No hay inscripciones abiertas por ahora.</p>
+                  )}
                 </div>
                 
                 {/* Selector de División */}

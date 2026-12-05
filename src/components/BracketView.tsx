@@ -89,8 +89,8 @@ export async function advanceWinner(match: Match, supabaseClient: any) {
 
   // 1) Si NO existe → crear el partido
   if (!existing) {
-    // Fecha fija para knockout (los jugadores la editarán después)
-    const defaultDate = '2026-06-01';
+    // Hereda la fecha del partido anterior (los jugadores la editarán después)
+    const defaultDate = match.date;
 
     // Posición impar (1,3,5,7) → home del siguiente match
     // Posición par (2,4,6,8) → away del siguiente match
@@ -409,7 +409,12 @@ export function BracketView({
     ) || null;
 
   // Colocamos siempre los slots, aunque no haya partido en BD → se ve el "esqueleto" completo
-  const is32 = /Andrea Vivaldi/i.test(tournament.name);
+  const is32 = /Andrea Vivaldi/i.test(tournament.name) || matches.some(m => m.knockout_round === 'R32');
+  // Cuadros chicos: no mostrar columnas de rondas que no existen.
+  const smallSize = !is32 && matches.some(m => m.knockout_round) && !matches.some(m => m.knockout_round === 'R16')
+    ? (matches.some(m => m.knockout_round === 'QF') ? 8 : 4)
+    : null;
+  const bracketPlayers = is32 ? 32 : smallSize ?? 16;
   const r32Left = [1, 2, 3, 4, 5, 6, 7, 8].map(pos => byRound('R32', pos));
   const r32Right = [9, 10, 11, 12, 13, 14, 15, 16].map(pos => byRound('R32', pos));
   const r16Left = is32 ? [1, 2, 3, 4].map(pos => byRound('R16', pos)) : [1, 2, 3, 4].map(pos => byRound('R16', pos));
@@ -480,7 +485,7 @@ export function BracketView({
               {tournament.name}
             </h1>
             <p className="text-sm text-slate-600 mt-2">
-              Knockout · {/Andrea Vivaldi/i.test(tournament.name) ? '32' : '16'} jugadores
+              Knockout · cuadro de {bracketPlayers}
             </p>
           </div>
         </div>
@@ -616,9 +621,13 @@ export function BracketView({
           </div>
           ) : (
           /* 16-player bracket: R16 | QF | SF+F | QF | R16 */
-          <div className="min-w-[900px] grid grid-cols-[1.1fr,1fr,1.2fr,1fr,1.1fr] gap-x-6">
+          <div className={smallSize === 4
+            ? 'flex justify-center'
+            : smallSize === 8
+            ? 'min-w-[600px] grid grid-cols-3 gap-x-6'
+            : 'min-w-[900px] grid grid-cols-[1.1fr,1fr,1.2fr,1fr,1.1fr] gap-x-6'}>
           {/* R16 izquierda */}
-          <div className="space-y-6">
+          {!smallSize && <div className="space-y-6">
             {r16Left.map((m, idx) => (
               <BracketMatchCard
                 key={`r16-L-${idx}`}
@@ -629,10 +638,10 @@ export function BracketView({
                 sets={m ? matchSets.filter(s => s.match_id === m.id) : []}
               />
             ))}
-          </div>
+          </div>}
 
           {/* QF izquierda */}
-          <div className="space-y-12 mt-12">
+          {smallSize !== 4 && <div className="space-y-12 mt-12">
             {qfLeft.map((m, idx) => (
               <BracketMatchCard
                 key={`qf-L-${idx}`}
@@ -643,7 +652,7 @@ export function BracketView({
                 sets={m ? matchSets.filter(s => s.match_id === m.id) : []}
               />
             ))}
-          </div>
+          </div>}
 
           {/* Centro: SF + Final */}
           <div className="flex flex-col items-center justify-between py-4">
@@ -707,7 +716,7 @@ export function BracketView({
           </div>
 
           {/* QF derecha */}
-          <div className="space-y-12 mt-12">
+          {smallSize !== 4 && <div className="space-y-12 mt-12">
             {qfRight.map((m, idx) => (
               <BracketMatchCard
                 key={`qf-R-${idx}`}
@@ -718,10 +727,10 @@ export function BracketView({
                 sets={m ? matchSets.filter(s => s.match_id === m.id) : []}
               />
             ))}
-          </div>
+          </div>}
 
           {/* R16 derecha */}
-          <div className="space-y-6">
+          {!smallSize && <div className="space-y-6">
             {r16Right.map((m, idx) => (
               <BracketMatchCard
                 key={`r16-R-${idx}`}
@@ -732,7 +741,7 @@ export function BracketView({
                 sets={m ? matchSets.filter(s => s.match_id === m.id) : []}
               />
             ))}
-          </div>
+          </div>}
         </div>
           )}
         </div>

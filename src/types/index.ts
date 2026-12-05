@@ -70,6 +70,8 @@ export interface Tournament {
   status: string;
   format?: 'league' | 'knockout';
   sort_order?: number;
+  registration_open?: boolean;
+  registration_deadline?: string | null;
 }
 
 export interface Division {
@@ -78,6 +80,7 @@ export interface Division {
   name: string;
   color?: string;
   captain_profile_id?: string | null;
+  capacity?: number | null;
   direct_promotion_slots?: number;
   promotion_playoff_slots?: number;
   relegation_playoff_slots?: number;

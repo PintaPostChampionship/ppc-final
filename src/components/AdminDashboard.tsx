@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../lib/supabaseClient';
+import { OrganizerPanel } from './organizer/OrganizerPanel';
+import { useRemembered } from './organizer/remember';
+import { divisionRank, compareDivisions } from '../lib/displayUtils';
 import type { Tournament, Division, Match, Registration, Profile } from '../types';
 
 interface AdminDashboardProps {
@@ -9,6 +12,11 @@ interface AdminDashboardProps {
   registrations: Registration[];
   profiles: Profile[];
   onBack: () => void;
+  isOrganizer: boolean;
+  isAdmin: boolean;
+  onDataChanged: () => Promise<void>;
+  onEditSchedule: (m: Match) => void;
+  onEditResult: (m: Match) => void;
 }
 
 interface DivisionProgress {
@@ -41,6 +49,11 @@ export function AdminDashboard({
   registrations,
   profiles,
   onBack,
+  isOrganizer,
+  isAdmin,
+  onDataChanged,
+  onEditSchedule,
+  onEditResult,
 }: AdminDashboardProps) {
   // Select which tournament to analyze
   const leagueTournaments = tournaments
@@ -67,7 +80,7 @@ export function AdminDashboard({
     return leagueTournaments.find(t => t.status === 'active')?.id || leagueTournaments[0]?.id || '';
   });
 
-  const [dashboardTab, setDashboardTab] = useState<'progress' | 'settings'>('progress');
+  const [dashboardTab, setDashboardTab] = useRemembered<'progress' | 'settings' | 'manage'>('dashboard-tab', 'progress');
 
   // Persist selection
   useEffect(() => {
@@ -85,20 +98,20 @@ export function AdminDashboard({
     : [selectedTournamentId];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white">
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 to-gray-100 text-gray-800">
       <div className="max-w-6xl mx-auto px-4 py-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
           <div className="flex items-center gap-3">
-            <button onClick={onBack} className="text-slate-400 hover:text-white transition">
+            <button onClick={onBack} className="text-gray-500 hover:text-emerald-700 transition">
               ← Volver
             </button>
             <h1 className="text-lg sm:text-2xl font-bold">📊 Dashboard Admin</h1>
           </div>
-          <select
+          {dashboardTab !== 'manage' && <select
             value={selectedTournamentId}
             onChange={e => setSelectedTournamentId(e.target.value)}
-            className="w-full sm:w-auto bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white"
+            className="w-full sm:w-auto bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-800"
           >
             {activeLeagueTournaments.length > 1 && (
               <option value={ALL_ACTIVE}>🟢 Todos los activos (Hombres + Mujeres)</option>
@@ -108,17 +121,17 @@ export function AdminDashboard({
                 {t.name} {t.status === 'active' ? '🟢' : ''}
               </option>
             ))}
-          </select>
+          </select>}
         </div>
 
         {/* Tabs */}
-        <div className="flex mb-6 bg-slate-800 rounded-lg p-1 border border-slate-700">
+        <div className="flex mb-6 bg-white rounded-lg p-1 border border-gray-200">
           <button
             onClick={() => setDashboardTab('progress')}
             className={`flex-1 py-2 text-sm font-semibold rounded-md transition ${
               dashboardTab === 'progress'
-                ? 'bg-slate-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-emerald-600 text-white shadow-sm'
+                : 'text-gray-500 hover:text-emerald-700'
             }`}
           >
             📈 Progreso
@@ -127,12 +140,24 @@ export function AdminDashboard({
             onClick={() => setDashboardTab('settings')}
             className={`flex-1 py-2 text-sm font-semibold rounded-md transition ${
               dashboardTab === 'settings'
-                ? 'bg-slate-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-emerald-600 text-white shadow-sm'
+                : 'text-gray-500 hover:text-emerald-700'
             }`}
           >
             ⚙️ Ajustes Divisiones
           </button>
+          {isOrganizer && (
+            <button
+              onClick={() => setDashboardTab('manage')}
+              className={`flex-1 py-2 text-sm font-semibold rounded-md transition ${
+                dashboardTab === 'manage'
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'text-gray-500 hover:text-emerald-700'
+              }`}
+            >
+              🛠️ Gestión
+            </button>
+          )}
         </div>
 
         {dashboardTab === 'progress' && (<>
@@ -171,6 +196,22 @@ export function AdminDashboard({
             registrations={registrations}
             profiles={profiles}
             selectedTournamentId={selectedTournamentId}
+            isOrganizer={isOrganizer}
+            onDataChanged={onDataChanged}
+          />
+        )}
+
+        {dashboardTab === 'manage' && isOrganizer && (
+          <OrganizerPanel
+            tournaments={tournaments}
+            divisions={divisions}
+            registrations={registrations}
+            profiles={profiles}
+            matches={matches}
+            isAdmin={isAdmin}
+            onDataChanged={onDataChanged}
+            onEditSchedule={onEditSchedule}
+            onEditResult={onEditResult}
           />
         )}
       </div>
@@ -225,7 +266,7 @@ function ProgressSection({
       ).length;
       const percent = expected > 0 ? Math.round((played / expected) * 100) : 0;
       // En modo combinado, las divisiones de mujeres usan un color rosado para diferenciarlas
-      const color = isCombined && league === 'wppc' ? '#ec4899' : (div.color || '#6b7280');
+      const color = isCombined && league === 'wppc' ? '#be6a7a' : (div.color || '#6b7280');
       return {
         key: div.id,
         name: div.name || 'Sin nombre',
@@ -239,7 +280,7 @@ function ProgressSection({
     });
     // Hombres primero (por % desc), luego mujeres (por % desc)
     const rank = (l: string) => (l === 'ppc' ? 0 : 1);
-    return rows.sort((a, b) => (rank(a.league) - rank(b.league)) || (b.percent - a.percent));
+    return rows.sort((a, b) => (rank(a.league) - rank(b.league)) || compareDivisions(a, b));
   }, [involvedDivisions, involvedRegs, involvedMatches, tournaments, isCombined]);
 
   const totalExpected = divisionProgress.reduce((s, d) => s + d.expectedMatches, 0);
@@ -363,60 +404,60 @@ function ProgressSection({
     <>
       {/* KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
-        <div className="bg-slate-800 rounded-xl p-4 border border-slate-700">
-          <div className="text-2xl sm:text-3xl font-bold text-emerald-400">{overallPercent}%</div>
-          <div className="text-xs text-slate-400 mt-1">Partidos completados{isCombined ? ' (total)' : ''}</div>
+        <div className="bg-white rounded-xl p-4 border border-gray-200">
+          <div className="text-2xl sm:text-3xl font-bold text-emerald-700">{overallPercent}%</div>
+          <div className="text-xs text-gray-500 mt-1">Partidos completados{isCombined ? ' (total)' : ''}</div>
         </div>
-        <div className="bg-slate-800 rounded-xl p-4 border border-slate-700">
-          <div className="text-2xl sm:text-3xl font-bold text-purple-400">{timePercent}%</div>
-          <div className="text-xs text-slate-400 mt-1">Tiempo transcurrido</div>
-          <div className="text-[10px] text-slate-500 mt-0.5">Queda {100 - timePercent}% del plazo</div>
+        <div className="bg-white rounded-xl p-4 border border-gray-200">
+          <div className="text-2xl sm:text-3xl font-bold text-gray-800">{timePercent}%</div>
+          <div className="text-xs text-gray-500 mt-1">Tiempo transcurrido</div>
+          <div className="text-[10px] text-gray-500 mt-0.5">Queda {100 - timePercent}% del plazo</div>
         </div>
-        <div className="bg-slate-800 rounded-xl p-4 border border-slate-700">
-          <div className="text-2xl sm:text-3xl font-bold text-sky-400">{totalPlayed}/{totalExpected}</div>
-          <div className="text-xs text-slate-400 mt-1">Partidos jugados</div>
+        <div className="bg-white rounded-xl p-4 border border-gray-200">
+          <div className="text-2xl sm:text-3xl font-bold text-gray-800">{totalPlayed}/{totalExpected}</div>
+          <div className="text-xs text-gray-500 mt-1">Partidos jugados</div>
         </div>
-        <div className="bg-slate-800 rounded-xl p-4 border border-slate-700">
-          <div className="text-2xl sm:text-3xl font-bold text-amber-400">{daysRemaining}d</div>
-          <div className="text-xs text-slate-400 mt-1">Para cerrar fase de grupos</div>
+        <div className="bg-white rounded-xl p-4 border border-gray-200">
+          <div className="text-2xl sm:text-3xl font-bold text-amber-700">{daysRemaining}d</div>
+          <div className="text-xs text-gray-500 mt-1">Para cerrar fase de grupos</div>
           {tournamentEndDate && endDate && tournamentEndDate.getTime() !== endDate.getTime() && (
-            <div className="text-[10px] text-slate-500 mt-0.5">Final: {primary?.end_date?.slice(5)}</div>
+            <div className="text-[10px] text-gray-500 mt-0.5">Final: {primary?.end_date?.slice(5)}</div>
           )}
         </div>
-        <div className="bg-slate-800 rounded-xl p-4 border border-slate-700">
-          <div className="text-2xl sm:text-3xl font-bold text-rose-400">{requiredPerWeek}</div>
-          <div className="text-xs text-slate-400 mt-1">Partidos/sem necesarios</div>
-          <div className="text-[10px] text-slate-500 mt-0.5">Actual: {avgPerWeek}/sem</div>
+        <div className="bg-white rounded-xl p-4 border border-gray-200">
+          <div className="text-2xl sm:text-3xl font-bold text-rose-700">{requiredPerWeek}</div>
+          <div className="text-xs text-gray-500 mt-1">Partidos/sem necesarios</div>
+          <div className="text-[10px] text-gray-500 mt-0.5">Actual: {avgPerWeek}/sem</div>
         </div>
       </div>
 
       {/* Pace indicator */}
       {anyActive && (
         <>
-          <div className="bg-slate-800 rounded-xl p-4 border border-slate-700 mb-4">
-            <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
+          <div className="bg-white rounded-xl p-4 border border-gray-200 mb-4">
+            <div className="flex items-center justify-between text-xs text-gray-500 mb-2">
               <span>Progreso vs Tiempo</span>
-              <span className={overallPercent >= timePercent ? 'text-emerald-400' : 'text-rose-400'}>
+              <span className={overallPercent >= timePercent ? 'text-emerald-700' : 'text-rose-700'}>
                 {overallPercent >= timePercent ? '↑ Adelantados' : '↓ Atrasados'} ({overallPercent - timePercent > 0 ? '+' : ''}{overallPercent - timePercent}%)
               </span>
             </div>
             <div className="space-y-2">
               <div>
-                <div className="flex items-center justify-between text-[10px] text-slate-500 mb-0.5">
+                <div className="flex items-center justify-between text-[10px] text-gray-500 mb-0.5">
                   <span>⏱ Tiempo ({timePercent}%)</span>
                   <span>{elapsedDays}d de {totalDays}d</span>
                 </div>
-                <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
-                  <div className="h-full bg-purple-500 rounded-full" style={{ width: `${timePercent}%` }} />
+                <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                  <div className="h-full bg-gray-400 rounded-full" style={{ width: `${timePercent}%` }} />
                 </div>
               </div>
               <div>
-                <div className="flex items-center justify-between text-[10px] text-slate-500 mb-0.5">
+                <div className="flex items-center justify-between text-[10px] text-gray-500 mb-0.5">
                   <span>🎾 Partidos ({overallPercent}%)</span>
                   <span>{totalPlayed} de {totalExpected}</span>
                 </div>
-                <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
-                  <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${overallPercent}%` }} />
+                <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                  <div className="h-full bg-emerald-600 rounded-full" style={{ width: `${overallPercent}%` }} />
                 </div>
               </div>
             </div>
@@ -424,10 +465,10 @@ function ProgressSection({
 
           <div className={`rounded-xl p-4 mb-6 border ${
             avgPerWeek >= requiredPerWeek
-              ? 'bg-emerald-900/30 border-emerald-700'
+              ? 'bg-emerald-50 border-emerald-200'
               : avgPerWeek >= requiredPerWeek * 0.7
-                ? 'bg-amber-900/30 border-amber-700'
-                : 'bg-rose-900/30 border-rose-700'
+                ? 'bg-amber-50 border-amber-200'
+                : 'bg-rose-50 border-rose-200'
           }`}>
             <div className="flex items-center gap-2">
               <span className="text-lg">
@@ -447,12 +488,12 @@ function ProgressSection({
       )}
 
       {/* Division progress */}
-      <div className="bg-slate-800 rounded-xl p-5 border border-slate-700 mb-6">
-        <h2 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-4">Progreso por División</h2>
+      <div className="bg-white rounded-xl p-5 border border-gray-200 mb-6">
+        <h2 className="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4">Progreso por División</h2>
         {isCombined && (
-          <div className="flex items-center gap-4 text-[10px] text-slate-500 mb-3">
+          <div className="flex items-center gap-4 text-[10px] text-gray-500 mb-3">
             <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block" /> Hombres</span>
-            <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full inline-block" style={{ backgroundColor: '#ec4899' }} /> Mujeres</span>
+            <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full inline-block" style={{ backgroundColor: '#be6a7a' }} /> Mujeres</span>
           </div>
         )}
         <div className="space-y-3">
@@ -463,17 +504,17 @@ function ProgressSection({
                   <div className="w-3 h-3 rounded-full" style={{ backgroundColor: div.color }} />
                   <span className="text-sm font-medium">{div.name}</span>
                   {isCombined && (
-                    <span className={`text-[9px] px-1.5 py-0.5 rounded-full ${div.league === 'wppc' ? 'bg-pink-500/20 text-pink-300' : 'bg-amber-500/20 text-amber-300'}`}>
+                    <span className={`text-[9px] px-1.5 py-0.5 rounded-full ${div.league === 'wppc' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}`}>
                       {div.league === 'wppc' ? 'M' : 'H'}
                     </span>
                   )}
-                  <span className="text-[10px] text-slate-500">({div.activePlayers} jugadores)</span>
+                  <span className="text-[10px] text-gray-500">({div.activePlayers} jugadores)</span>
                 </div>
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-gray-500">
                   {div.playedMatches}/{div.expectedMatches} ({div.percent}%)
                 </span>
               </div>
-              <div className="h-2.5 bg-slate-700 rounded-full overflow-hidden">
+              <div className="h-2.5 bg-gray-100 rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all duration-500"
                   style={{ width: `${div.percent}%`, backgroundColor: div.color }}
@@ -485,8 +526,8 @@ function ProgressSection({
       </div>
 
       {/* Weekly chart */}
-      <div className="bg-slate-800 rounded-xl p-5 border border-slate-700 mb-6">
-        <h2 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-4">
+      <div className="bg-white rounded-xl p-5 border border-gray-200 mb-6">
+        <h2 className="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4">
           Partidos por Semana{isCombined ? ' (Hombres + Mujeres)' : ''}
         </h2>
         {weeklyData.length > 0 ? (
@@ -497,42 +538,42 @@ function ProgressSection({
                 const heightPct = (w.played / maxPlayed) * 100;
                 return (
                   <div key={w.weekNum} className="flex-1 flex flex-col items-center justify-end h-full gap-1">
-                    <span className="text-[10px] font-semibold text-slate-300">{w.played}</span>
+                    <span className="text-[10px] font-semibold text-gray-700">{w.played}</span>
                     <div
-                      className={`w-full rounded-t-md ${w.played >= requiredPerWeek ? 'bg-emerald-500' : 'bg-amber-500'}`}
+                      className={`w-full rounded-t-md ${w.played >= requiredPerWeek ? 'bg-emerald-600' : 'bg-amber-600'}`}
                       style={{ height: `${Math.max(heightPct, 8)}%` }}
                     />
-                    <span className="text-[9px] text-slate-500">{w.weekLabel}</span>
+                    <span className="text-[9px] text-gray-500">{w.weekLabel}</span>
                   </div>
                 );
               })}
             </div>
-            <div className="flex items-center justify-between mt-3 text-[10px] text-slate-500">
+            <div className="flex items-center justify-between mt-3 text-[10px] text-gray-500">
               <div className="flex items-center gap-3">
-                <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block" /> ≥ ritmo necesario</span>
-                <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block" /> bajo ritmo</span>
+                <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-emerald-600 inline-block" /> ≥ ritmo necesario</span>
+                <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-amber-600 inline-block" /> bajo ritmo</span>
               </div>
-              <span className="text-rose-400">Meta: {requiredPerWeek}/sem · Promedio: {avgPerWeek}/sem</span>
+              <span className="text-rose-700">Meta: {requiredPerWeek}/sem · Promedio: {avgPerWeek}/sem</span>
             </div>
           </div>
         ) : (
-          <p className="text-sm text-slate-500 italic">Sin datos de partidos aún</p>
+          <p className="text-sm text-gray-500 italic">Sin datos de partidos aún</p>
         )}
       </div>
 
       {/* Historic comparison */}
-      <div className="bg-slate-800 rounded-xl p-5 border border-slate-700">
-        <h2 className="text-sm font-bold text-slate-300 uppercase tracking-wider mb-4">
+      <div className="bg-white rounded-xl p-5 border border-gray-200">
+        <h2 className="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4">
           Comparación con Ediciones Anteriores (% completado por semana)
         </h2>
         {comparisonColumns.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="text-slate-500 border-b border-slate-700">
+                <tr className="text-gray-500 border-b border-gray-200">
                   <th className="text-left py-2 px-2">Semana</th>
                   {comparisonColumns.map((c, i) => (
-                    <th key={`${c.name}-${i}`} className={`text-center py-2 px-2 ${c.isCurrent ? (c.league === 'wppc' ? 'text-pink-400' : 'text-emerald-400') : 'text-slate-400'}`}>
+                    <th key={`${c.name}-${i}`} className={`text-center py-2 px-2 ${c.isCurrent ? (c.league === 'wppc' ? 'text-rose-600' : 'text-emerald-700') : 'text-gray-500'}`}>
                       {c.name.replace(/\s*\(.*\)/, '')}
                     </th>
                   ))}
@@ -540,16 +581,16 @@ function ProgressSection({
               </thead>
               <tbody>
                 {Array.from({ length: maxComparisonWeek }, (_, i) => i + 1).map(week => (
-                  <tr key={week} className="border-b border-slate-700/50 hover:bg-slate-700/30">
-                    <td className="py-1.5 px-2 text-slate-400">S{week}</td>
+                  <tr key={week} className="border-b border-gray-100 hover:bg-gray-50">
+                    <td className="py-1.5 px-2 text-gray-500">S{week}</td>
                     {comparisonColumns.map((c, i) => {
                       const hw = c.weeklyProgress.find(p => p.weekNum === week);
                       const colorCls = c.isCurrent
-                        ? (c.league === 'wppc' ? 'text-pink-400 font-semibold' : 'text-emerald-400 font-semibold')
-                        : 'text-slate-400';
+                        ? (c.league === 'wppc' ? 'text-rose-600 font-semibold' : 'text-emerald-700 font-semibold')
+                        : 'text-gray-500';
                       return (
                         <td key={`${c.name}-${i}`} className={`py-1.5 px-2 text-center font-mono ${colorCls}`}>
-                          {hw ? `${hw.cumulativePercent}%` : <span className="text-slate-600">—</span>}
+                          {hw ? `${hw.cumulativePercent}%` : <span className="text-gray-300">—</span>}
                         </td>
                       );
                     })}
@@ -559,7 +600,7 @@ function ProgressSection({
             </table>
           </div>
         ) : (
-          <p className="text-sm text-slate-500 italic">Sin datos históricos disponibles</p>
+          <p className="text-sm text-gray-500 italic">Sin datos históricos disponibles</p>
         )}
       </div>
     </>
@@ -574,29 +615,23 @@ function DivisionSettings({
   registrations,
   profiles,
   selectedTournamentId,
+  isOrganizer,
+  onDataChanged,
 }: {
   tournaments: Tournament[];
   divisions: Division[];
   registrations: Registration[];
   profiles: Profile[];
   selectedTournamentId: string;
+  isOrganizer: boolean;
+  onDataChanged: () => Promise<void>;
 }) {
   const [divisionFilter, setDivisionFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'retired'>('all');
   const [updating, setUpdating] = useState<string | null>(null);
   const [localOverrides, setLocalOverrides] = useState<Record<string, string>>({});
 
-  // Division rank for sorting (same order as tournament view)
-  const divRank = (name?: string | null) => {
-    const n = (name || '').trim().toLowerCase();
-    if (n === 'oro') return 1;
-    if (n === 'plata') return 2;
-    if (n === 'bronce') return 3;
-    if (n === 'cobre') return 4;
-    if (n === 'diamante') return 5;
-    if (n === 'hierro') return 6;
-    return 99;
-  };
+  const divRank = divisionRank;
 
   const tournamentDivisions = divisions
     .filter(d => d.tournament_id === selectedTournamentId)
@@ -638,19 +673,31 @@ function DivisionSettings({
 
     setUpdating(reg.id);
     try {
-      const { data, error } = await supabase
-        .from('tournament_registrations')
-        .update({ status: newStatus })
-        .eq('id', reg.id)
-        .select('id'); // devuelve las filas afectadas para detectar bloqueo silencioso por RLS
-      if (error) throw error;
+      if (isOrganizer) {
+        // Los organizadores no tienen UPDATE directo: pasan por la función de la BD.
+        const { error } = await supabase.rpc('org_set_registration_status', {
+          p_registration_id: reg.id, p_status: newStatus,
+        });
+        if (error) throw error;
+      } else {
+        const { data, error } = await supabase
+          .from('tournament_registrations')
+          .update({ status: newStatus })
+          .eq('id', reg.id)
+          .select('id'); // devuelve las filas afectadas para detectar bloqueo silencioso por RLS
+        if (error) throw error;
 
-      // Si RLS bloquea el UPDATE, no hay error pero no se afecta ninguna fila.
-      if (!data || data.length === 0) {
-        throw new Error('No se pudo guardar el cambio. No tienes permisos para modificar esta división (se requiere ser admin o capitán).');
+        // Si RLS bloquea el UPDATE, no hay error pero no se afecta ninguna fila.
+        if (!data || data.length === 0) {
+          throw new Error('No se pudo guardar el cambio. No tienes permisos para modificar esta división (se requiere ser admin o capitán).');
+        }
       }
 
-      setLocalOverrides(prev => ({ ...prev, [reg.id]: newStatus }));
+      await onDataChanged();
+      setLocalOverrides(prev => {
+        const { [reg.id]: _saved, ...others } = prev;
+        return others;
+      });
       setUpdating(null);
     } catch (err: any) {
       alert(`Error: ${err.message}`);
@@ -662,16 +709,16 @@ function DivisionSettings({
 
   return (
     <div>
-      <div className="bg-slate-800 rounded-xl p-5 border border-slate-700 mb-6">
+      <div className="bg-white rounded-xl p-5 border border-gray-200 mb-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-          <h2 className="text-sm font-bold text-slate-300 uppercase tracking-wider">
+          <h2 className="text-sm font-bold text-gray-700 uppercase tracking-wider">
             Jugadores — {selectedTournament?.name || 'Torneo'}
           </h2>
           <div className="flex items-center gap-2">
             <select
               value={statusFilter}
               onChange={e => setStatusFilter(e.target.value as any)}
-              className="appearance-none bg-slate-700 border border-slate-600 rounded-lg px-3 py-1.5 pr-7 text-sm text-white bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20fill%3D%22%239ca3af%22%20d%3D%22M2%204l4%204%204-4%22%2F%3E%3C%2Fsvg%3E')] bg-[length:12px] bg-[right_8px_center] bg-no-repeat"
+              className="appearance-none bg-gray-100 border border-gray-300 rounded-lg px-3 py-1.5 pr-7 text-sm text-gray-800 bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20fill%3D%22%239ca3af%22%20d%3D%22M2%204l4%204%204-4%22%2F%3E%3C%2Fsvg%3E')] bg-[length:12px] bg-[right_8px_center] bg-no-repeat"
             >
               <option value="all">Todos</option>
               <option value="active">Activos</option>
@@ -680,7 +727,7 @@ function DivisionSettings({
             <select
               value={divisionFilter}
               onChange={e => setDivisionFilter(e.target.value)}
-              className="appearance-none bg-slate-700 border border-slate-600 rounded-lg px-3 py-1.5 pr-7 text-sm text-white bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20fill%3D%22%239ca3af%22%20d%3D%22M2%204l4%204%204-4%22%2F%3E%3C%2Fsvg%3E')] bg-[length:12px] bg-[right_8px_center] bg-no-repeat"
+              className="appearance-none bg-gray-100 border border-gray-300 rounded-lg px-3 py-1.5 pr-7 text-sm text-gray-800 bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%3E%3Cpath%20fill%3D%22%239ca3af%22%20d%3D%22M2%204l4%204%204-4%22%2F%3E%3C%2Fsvg%3E')] bg-[length:12px] bg-[right_8px_center] bg-no-repeat"
             >
               <option value="all">Todas las divisiones</option>
               {tournamentDivisions.map(d => (
@@ -691,11 +738,11 @@ function DivisionSettings({
         </div>
 
         {filteredRegs.length === 0 ? (
-          <p className="text-sm text-slate-500 italic">No hay jugadores registrados.</p>
+          <p className="text-sm text-gray-500 italic">No hay jugadores registrados.</p>
         ) : (
           <div className="space-y-1">
             {/* Header */}
-            <div className="grid grid-cols-[1fr_auto_auto] gap-2 px-3 py-2 text-[10px] text-slate-500 uppercase tracking-wider border-b border-slate-700">
+            <div className="grid grid-cols-[1fr_auto_auto] gap-2 px-3 py-2 text-[10px] text-gray-500 uppercase tracking-wider border-b border-gray-200">
               <span>Jugador</span>
               <span className="w-20 text-center">División</span>
               <span className="w-24 text-center">Estado</span>
@@ -712,13 +759,13 @@ function DivisionSettings({
                 <div
                   key={reg.id}
                   className={`grid grid-cols-[1fr_auto_auto] gap-2 items-center px-3 py-2 rounded-lg ${
-                    isRetired ? 'bg-slate-800/50 opacity-60' : 'bg-slate-700/30'
+                    isRetired ? 'bg-gray-50 opacity-60' : 'bg-gray-50'
                   }`}
                 >
-                  <span className={`text-sm font-medium truncate ${isRetired ? 'text-slate-400 line-through' : 'text-white'}`}>
+                  <span className={`text-sm font-medium truncate ${isRetired ? 'text-gray-500 line-through' : 'text-gray-800'}`}>
                     {player?.name || '—'}
                   </span>
-                  <span className="w-20 text-center text-xs text-slate-400">
+                  <span className="w-20 text-center text-xs text-gray-500">
                     {div?.name || '—'}
                   </span>
                   <button
@@ -726,8 +773,8 @@ function DivisionSettings({
                     disabled={isUpdating}
                     className={`w-24 text-center text-xs font-semibold py-1.5 rounded-lg transition ${
                       isRetired
-                        ? 'bg-slate-600 text-slate-300 hover:bg-emerald-700 hover:text-white'
-                        : 'bg-emerald-600/20 text-emerald-400 hover:bg-rose-700 hover:text-white'
+                        ? 'bg-gray-200 text-gray-600 hover:bg-emerald-700 hover:text-white'
+                        : 'bg-emerald-100 text-emerald-700 hover:bg-rose-700 hover:text-white'
                     } ${isUpdating ? 'opacity-50 cursor-wait' : ''}`}
                   >
                     {isUpdating ? '...' : isRetired ? 'Reactivar' : 'Activo ✓'}
@@ -738,7 +785,7 @@ function DivisionSettings({
           </div>
         )}
 
-        <div className="mt-4 text-[10px] text-slate-500">
+        <div className="mt-4 text-[10px] text-gray-500">
           Click en el estado para cambiar entre Activo y Retirado. Los jugadores retirados no cuentan para la tabla de posiciones.
         </div>
       </div>
@@ -824,11 +871,11 @@ function PintsRanking({
   return (
     <div className="mt-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-        <h2 className="text-sm font-bold text-slate-300 uppercase tracking-wider">
+        <h2 className="text-sm font-bold text-gray-700 uppercase tracking-wider">
           🍻 Top 10 — {showRatio ? 'Mejor Ratio Pintas/Partido' : 'Más Pintas'}
         </h2>
         <div className="flex items-center gap-4 text-xs">
-          <div className="inline-flex rounded-lg bg-slate-700 border border-slate-600 p-0.5">
+          <div className="inline-flex rounded-lg bg-gray-100 border border-gray-300 p-0.5">
             {([
               { key: 'all', label: 'Ambos' },
               { key: 'men', label: 'Hombres' },
@@ -839,35 +886,35 @@ function PintsRanking({
                 type="button"
                 onClick={() => setGenderFilter(opt.key)}
                 className={`px-2.5 py-1 rounded-md font-semibold transition ${
-                  genderFilter === opt.key ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+                  genderFilter === opt.key ? 'bg-emerald-600 text-white' : 'text-gray-500 hover:text-emerald-700'
                 }`}
               >
                 {opt.label}
               </button>
             ))}
           </div>
-          <label className="flex items-center gap-1.5 text-slate-400 cursor-pointer select-none">
+          <label className="flex items-center gap-1.5 text-gray-500 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={showRatio}
               onChange={e => setShowRatio(e.target.checked)}
-              className="rounded border-slate-600 bg-slate-700 text-amber-500 focus:ring-amber-500 w-3.5 h-3.5"
+              className="rounded border-gray-300 bg-gray-100 text-amber-500 focus:ring-amber-500 w-3.5 h-3.5"
             />
             Ratio por partido
           </label>
         </div>
       </div>
 
-      <div className="bg-slate-800 rounded-xl p-4 sm:p-5 border border-slate-700">
+      <div className="bg-white rounded-xl p-4 sm:p-5 border border-gray-200">
         <div className="space-y-1.5">
           {displayData.map((p, i) => (
             <div key={p.id} className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="text-slate-500 w-4 text-right text-[11px] shrink-0">{i + 1}.</span>
-                <span className="text-white text-xs sm:text-sm font-medium truncate">{p.name}</span>
-                <span className="text-[9px] sm:text-[10px] text-slate-500 shrink-0">({p.division})</span>
+                <span className="text-gray-500 w-4 text-right text-[11px] shrink-0">{i + 1}.</span>
+                <span className="text-gray-800 text-xs sm:text-sm font-medium truncate">{p.name}</span>
+                <span className="text-[9px] sm:text-[10px] text-gray-500 shrink-0">({p.division})</span>
               </div>
-              <span className="text-amber-400 font-bold text-sm ml-2 shrink-0">
+              <span className="text-amber-700 font-bold text-sm ml-2 shrink-0">
                 {showRatio
                   ? `${p.ratio.toFixed(2)} (${p.pints}/${p.played})`
                   : `🍻 ${p.pints}`
@@ -877,13 +924,13 @@ function PintsRanking({
           ))}
         </div>
         {showRatio && (
-          <p className="text-[10px] text-slate-500 mt-3">Mínimo 2 partidos jugados para aparecer en el ratio.</p>
+          <p className="text-[10px] text-gray-500 mt-3">Mínimo 2 partidos jugados para aparecer en el ratio.</p>
         )}
       </div>
 
       {/* Top 1 por división */}
-      <div className="bg-slate-800 rounded-xl p-4 sm:p-5 border border-slate-700 mt-4">
-        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">
+      <div className="bg-white rounded-xl p-4 sm:p-5 border border-gray-200 mt-4">
+        <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">
           🏆 Líder por División — {showRatio ? 'Ratio' : 'Total Pintas'}
         </h3>
         <div className="space-y-1.5">
@@ -899,12 +946,7 @@ function PintsRanking({
               activeTournaments = activeTournaments.filter(t => /^WPPC /i.test(t.name || ''));
             }
 
-            const divRank = (name?: string | null) => {
-              const n = (name || '').trim().toLowerCase();
-              if (n === 'oro') return 1; if (n === 'plata') return 2; if (n === 'bronce') return 3;
-              if (n === 'cobre') return 4; if (n === 'diamante') return 5; if (n === 'hierro') return 6;
-              return 99;
-            };
+            const divRank = divisionRank;
 
             type DivLeader = { divName: string; tournament: string; name: string; pints: number; played: number; ratio: number };
             const leaders: DivLeader[] = [];
@@ -951,10 +993,10 @@ function PintsRanking({
             return leaders.map((l, i) => (
               <div key={`${l.divName}-${l.tournament}-${i}`} className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-white text-xs sm:text-sm font-medium truncate">{l.name}</span>
-                  <span className="text-[9px] sm:text-[10px] text-slate-500 shrink-0">({l.divName})</span>
+                  <span className="text-gray-800 text-xs sm:text-sm font-medium truncate">{l.name}</span>
+                  <span className="text-[9px] sm:text-[10px] text-gray-500 shrink-0">({l.divName})</span>
                 </div>
-                <span className="text-amber-400 font-bold text-sm ml-2 shrink-0">
+                <span className="text-amber-700 font-bold text-sm ml-2 shrink-0">
                   {showRatio ? `${l.ratio.toFixed(2)} (${l.pints}/${l.played})` : `🍻 ${l.pints}`}
                 </span>
               </div>
@@ -1046,11 +1088,11 @@ function PlayerActivityRanking({
     <div className="mt-6">
       {/* Title + Filters */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-        <h2 className="text-sm font-bold text-slate-300 uppercase tracking-wider">
+        <h2 className="text-sm font-bold text-gray-700 uppercase tracking-wider">
           Ranking de Actividad — Torneos Activos
         </h2>
         <div className="flex items-center gap-4 text-xs">
-          <div className="inline-flex rounded-lg bg-slate-700 border border-slate-600 p-0.5">
+          <div className="inline-flex rounded-lg bg-gray-100 border border-gray-300 p-0.5">
             {([
               { key: 'all', label: 'Ambos' },
               { key: 'men', label: 'Hombres' },
@@ -1061,19 +1103,19 @@ function PlayerActivityRanking({
                 type="button"
                 onClick={() => setGenderFilter(opt.key)}
                 className={`px-2.5 py-1 rounded-md font-semibold transition ${
-                  genderFilter === opt.key ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+                  genderFilter === opt.key ? 'bg-emerald-600 text-white' : 'text-gray-500 hover:text-emerald-700'
                 }`}
               >
                 {opt.label}
               </button>
             ))}
           </div>
-          <label className="flex items-center gap-1.5 text-slate-400 cursor-pointer select-none">
+          <label className="flex items-center gap-1.5 text-gray-500 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={includeScheduled}
               onChange={e => setIncludeScheduled(e.target.checked)}
-              className="rounded border-slate-600 bg-slate-700 text-emerald-500 focus:ring-emerald-500 w-3.5 h-3.5"
+              className="rounded border-gray-300 bg-gray-100 text-emerald-500 focus:ring-emerald-500 w-3.5 h-3.5"
             />
             Incluir agendados
           </label>
@@ -1082,34 +1124,34 @@ function PlayerActivityRanking({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Top 10 más activos */}
-        <div className="bg-slate-800 rounded-xl p-4 sm:p-5 border border-slate-700">
-          <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">🏆 Más Partidos ({countLabel})</h3>
+        <div className="bg-white rounded-xl p-4 sm:p-5 border border-gray-200">
+          <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">🏆 Más Partidos ({countLabel})</h3>
           <div className="space-y-1.5">
             {data.top10.map((p, i) => (
               <div key={`top-${p.id}`} className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-slate-500 w-4 text-right text-[11px] shrink-0">{i + 1}.</span>
-                  <span className="text-white text-xs sm:text-sm font-medium truncate">{p.name}</span>
-                  <span className="text-[9px] sm:text-[10px] text-slate-500 shrink-0">({p.division})</span>
+                  <span className="text-gray-500 w-4 text-right text-[11px] shrink-0">{i + 1}.</span>
+                  <span className="text-gray-800 text-xs sm:text-sm font-medium truncate">{p.name}</span>
+                  <span className="text-[9px] sm:text-[10px] text-gray-500 shrink-0">({p.division})</span>
                 </div>
-                <span className="text-emerald-400 font-bold text-sm ml-2 shrink-0">{p.count}</span>
+                <span className="text-emerald-700 font-bold text-sm ml-2 shrink-0">{p.count}</span>
               </div>
             ))}
           </div>
         </div>
 
         {/* Top 10 menos activos */}
-        <div className="bg-slate-800 rounded-xl p-4 sm:p-5 border border-slate-700">
-          <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">⚠️ Menos Partidos ({countLabel})</h3>
+        <div className="bg-white rounded-xl p-4 sm:p-5 border border-gray-200">
+          <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">⚠️ Menos Partidos ({countLabel})</h3>
           <div className="space-y-1.5">
             {data.bottom10.map((p, i) => (
               <div key={`bot-${p.id}`} className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-slate-500 w-4 text-right text-[11px] shrink-0">{i + 1}.</span>
-                  <span className="text-white text-xs sm:text-sm font-medium truncate">{p.name}</span>
-                  <span className="text-[9px] sm:text-[10px] text-slate-500 shrink-0">({p.division})</span>
+                  <span className="text-gray-500 w-4 text-right text-[11px] shrink-0">{i + 1}.</span>
+                  <span className="text-gray-800 text-xs sm:text-sm font-medium truncate">{p.name}</span>
+                  <span className="text-[9px] sm:text-[10px] text-gray-500 shrink-0">({p.division})</span>
                 </div>
-                <span className={`font-bold text-sm ml-2 shrink-0 ${p.count === 0 ? 'text-rose-400' : 'text-amber-400'}`}>{p.count}</span>
+                <span className={`font-bold text-sm ml-2 shrink-0 ${p.count === 0 ? 'text-rose-700' : 'text-amber-700'}`}>{p.count}</span>
               </div>
             ))}
           </div>
