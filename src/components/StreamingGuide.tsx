@@ -2,22 +2,28 @@ import React from 'react';
 
 interface StreamingGuideProps {
   onBack: () => void;
+  /** Oculta el botón y título propios cuando la pantalla ya trae la cabecera estándar. */
+  hideHeader?: boolean;
 }
 
-export function StreamingGuide({ onBack }: StreamingGuideProps) {
+export function StreamingGuide({ onBack, hideHeader = false }: StreamingGuideProps) {
   const overlayUrl = `${window.location.origin}/#overlay/latest`;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white p-4 sm:p-8">
       <div className="max-w-3xl mx-auto">
-        <button
-          onClick={onBack}
-          className="mb-6 inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900 font-medium"
-        >
-          ← Volver
-        </button>
+        {!hideHeader && (
+          <>
+            <button
+              onClick={onBack}
+              className="mb-6 inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900 font-medium"
+            >
+              ← Volver
+            </button>
 
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">📺 Guía de Streaming</h1>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">📺 Guía de Streaming</h1>
+          </>
+        )}
         <p className="text-gray-500 mb-8">Cómo mostrar el marcador en vivo durante una transmisión por Twitch.</p>
 
         {/* URL del overlay */}

@@ -7706,13 +7706,16 @@ const App = () => {
 
   // 🏆 Finals Preview — accesible via /#finals-preview (solo admin)
   if (showFinalsPreview && currentUser?.role === 'admin') {
+    const closeFinals = () => {
+      window.location.hash = '';
+      setShowFinalsPreview(false);
+    };
     return (
-      <FinalsPreview
-        onBack={() => {
-          window.location.hash = '';
-          setShowFinalsPreview(false);
-        }}
-      />
+      <div className="min-h-screen bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900">
+        {renderAppHeader('🏆 Finals Preview', '← Volver', closeFinals)}
+        {renderNavMenu()}
+        <FinalsPreview hideHeader onBack={closeFinals} />
+      </div>
     );
   }
 
@@ -7760,7 +7763,11 @@ const App = () => {
 
   if (showAdminDashboard && canSeeDashboard) {
     return (
+      <div className="min-h-screen bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900">
+        {renderAppHeader('📊 Dashboard Admin', '← Volver', () => setShowAdminDashboard(false))}
+        {renderNavMenu()}
       <AdminDashboard
+        hideHeader
         tournaments={tournaments}
         divisions={divisions}
         matches={matches}
@@ -7773,21 +7780,30 @@ const App = () => {
         onEditSchedule={openEditSchedule}
         onEditResult={openEditResult}
       />
+      </div>
     );
   }
 
   if (showBuscarClases && currentUser?.id === BUSCAR_CLASES_ALLOWED_ID) {
     return (
-      <div className="p-4 sm:p-6">
-        <BuscarClases onBack={() => setShowBuscarClases(false)} currentUserId={currentUser?.id ?? null} />
+      <div className="min-h-screen bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900">
+        {renderAppHeader('🎾 Buscar clases', '← Volver', () => setShowBuscarClases(false))}
+        {renderNavMenu()}
+        <BuscarClases hideHeader onBack={() => setShowBuscarClases(false)} currentUserId={currentUser?.id ?? null} />
       </div>
     );
   }
 
   if (showCourtFinder && currentUser?.id === BUSCAR_CLASES_ALLOWED_ID) {
     return (
-      <div className="p-4 sm:p-6">
-        <CourtFinder onBack={() => setShowCourtFinder(false)} currentUserId={currentUser?.id ?? null} isAdmin={currentUser?.role === 'admin'} profiles={profiles} />
+      <div className="min-h-screen bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900">
+        {renderAppHeader('Buscador de canchas', '← Volver', () => setShowCourtFinder(false))}
+        {renderNavMenu()}
+        <div className="p-4 sm:p-6">
+          <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+            <CourtFinder onBack={() => setShowCourtFinder(false)} currentUserId={currentUser?.id ?? null} isAdmin={currentUser?.role === 'admin'} profiles={profiles} />
+          </div>
+        </div>
       </div>
     );
   }
@@ -7795,7 +7811,13 @@ const App = () => {
   if (showMarcador && currentUser) {
     // StreamingGuide as a sub-view within Marcador
     if (showStreamingGuide && currentUser.role === 'admin') {
-      return <StreamingGuide onBack={() => setShowStreamingGuide(false)} />;
+      return (
+      <div className="min-h-screen bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900">
+        {renderAppHeader('📺 Guía de Streaming', '← Volver', () => setShowStreamingGuide(false))}
+        {renderNavMenu()}
+        <StreamingGuide hideHeader onBack={() => setShowStreamingGuide(false)} />
+      </div>
+      );
     }
 
     return (

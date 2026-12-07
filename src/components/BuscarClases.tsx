@@ -279,7 +279,7 @@ function SessionCard({
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-export default function BuscarClases({ onBack, currentUserId }: { onBack: () => void; currentUserId: string | null }) {
+export default function BuscarClases({ onBack, currentUserId, hideHeader = false }: { onBack: () => void; currentUserId: string | null; hideHeader?: boolean }) {
   const [data, setData] = React.useState<SessionsData | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
@@ -383,6 +383,7 @@ export default function BuscarClases({ onBack, currentUserId }: { onBack: () => 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-sky-50">
       {/* ── Header ── */}
+      {!hideHeader && (
       <div className="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-gray-200 shadow-sm">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3">
           <button
@@ -424,6 +425,7 @@ export default function BuscarClases({ onBack, currentUserId }: { onBack: () => 
           </div>
         </div>
       </div>
+      )}
 
       <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
         {/* ── Filters ── */}

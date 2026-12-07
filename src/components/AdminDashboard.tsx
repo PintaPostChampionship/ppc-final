@@ -12,6 +12,8 @@ interface AdminDashboardProps {
   registrations: Registration[];
   profiles: Profile[];
   onBack: () => void;
+  /** Oculta la cabecera propia cuando la pantalla ya trae la estándar. */
+  hideHeader?: boolean;
   isOrganizer: boolean;
   isAdmin: boolean;
   onDataChanged: () => Promise<void>;
@@ -49,6 +51,7 @@ export function AdminDashboard({
   registrations,
   profiles,
   onBack,
+  hideHeader = false,
   isOrganizer,
   isAdmin,
   onDataChanged,
@@ -97,36 +100,42 @@ export function AdminDashboard({
     ? activeLeagueTournaments.map(t => t.id)
     : [selectedTournamentId];
 
+  const tournamentSelect = dashboardTab !== 'manage' ? (
+    <select
+      value={selectedTournamentId}
+      onChange={e => setSelectedTournamentId(e.target.value)}
+      className="w-full sm:w-auto bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-800"
+    >
+      {activeLeagueTournaments.length > 1 && (
+        <option value={ALL_ACTIVE}>🟢 Todos los activos (Hombres + Mujeres)</option>
+      )}
+      {leagueTournaments.map(t => (
+        <option key={t.id} value={t.id}>
+          {t.name} {t.status === 'active' ? '🟢' : ''}
+        </option>
+      ))}
+    </select>
+  ) : null;
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 to-gray-100 text-gray-800">
-      {/* Cabecera oscura, igual que el resto de la web */}
-      <div className="bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900">
-        <div className="max-w-6xl mx-auto px-4 py-5">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <button onClick={onBack} className="text-white/90 hover:text-white transition">
-              ← Volver
-            </button>
-            <h1 className="text-lg sm:text-2xl font-bold text-white">📊 Dashboard Admin</h1>
+      {!hideHeader && (
+        <div className="bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900">
+          <div className="max-w-6xl mx-auto px-4 py-5">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <button onClick={onBack} className="text-white/90 hover:text-white transition">
+                  ← Volver
+                </button>
+                <h1 className="text-lg sm:text-2xl font-bold text-white">📊 Dashboard Admin</h1>
+              </div>
+              {tournamentSelect}
+            </div>
           </div>
-          {dashboardTab !== 'manage' && <select
-            value={selectedTournamentId}
-            onChange={e => setSelectedTournamentId(e.target.value)}
-            className="w-full sm:w-auto bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-800"
-          >
-            {activeLeagueTournaments.length > 1 && (
-              <option value={ALL_ACTIVE}>🟢 Todos los activos (Hombres + Mujeres)</option>
-            )}
-            {leagueTournaments.map(t => (
-              <option key={t.id} value={t.id}>
-                {t.name} {t.status === 'active' ? '🟢' : ''}
-              </option>
-            ))}
-          </select>}
         </div>
-        </div>
-      </div>
+      )}
       <div className="max-w-6xl mx-auto px-4 py-6">
+        {hideHeader && tournamentSelect && <div className="flex justify-end mb-4">{tournamentSelect}</div>}
 
         {/* Tabs */}
         <div className="flex mb-6 bg-white rounded-lg p-1 border border-gray-200">

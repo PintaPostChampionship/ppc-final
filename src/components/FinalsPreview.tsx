@@ -285,7 +285,7 @@ function ScoreboardCard({ theme, match, large, serveStyle = 'ball' }: {
 
 // ── Main Preview Page ─────────────────────────────────────────────────────────
 
-export default function FinalsPreview({ onBack }: { onBack: () => void }) {
+export default function FinalsPreview({ onBack, hideHeader = false }: { onBack: () => void; hideHeader?: boolean }) {
   const [selectedTheme, setSelectedTheme] = useState<string | null>(null);
   const selected = THEMES.find(t => t.id === selectedTheme);
 
@@ -293,11 +293,13 @@ export default function FinalsPreview({ onBack }: { onBack: () => void }) {
     <div className="min-h-screen bg-gray-50 p-4 sm:p-8">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <button onClick={onBack} className="text-sm text-gray-500 hover:text-gray-900">← Volver</button>
-          <h1 className="text-xl font-bold text-gray-900">🏆 Finals Scoreboard Preview</h1>
-          <div className="w-16" />
-        </div>
+        {!hideHeader && (
+          <div className="flex items-center justify-between mb-6">
+            <button onClick={onBack} className="text-sm text-gray-500 hover:text-gray-900">← Volver</button>
+            <h1 className="text-xl font-bold text-gray-900">🏆 Finals Scoreboard Preview</h1>
+            <div className="w-16" />
+          </div>
+        )}
 
         <p className="text-center text-sm text-gray-500 mb-8 max-w-lg mx-auto">
           Layout estilo ATP/Wimbledon: tabla con sets, games y puntos. Click en una para ampliar.
