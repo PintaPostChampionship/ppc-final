@@ -167,7 +167,7 @@ export default function GarminPairSection({ currentUser, supabase }: GarminPairS
           <p className="text-4xl font-black text-emerald-700 tracking-[0.3em] font-mono">
             {pairingCode}
           </p>
-          <p className="text-gray-400 text-xs mt-2">
+          <p className="text-gray-500 text-xs mt-2">
             Expira en {minutes}:{seconds.toString().padStart(2, "0")}
           </p>
         </div>

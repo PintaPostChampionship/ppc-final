@@ -61,7 +61,7 @@ export function PlayerPicker({
                   {uiName(p.name)}
                   {tag && <span className="ml-2 text-xs font-semibold text-emerald-700">{tag(p.id)}</span>}
                 </span>
-                <span className="block truncate text-[11px] text-gray-500">{subtitle(p.id)}</span>
+                <span className="block truncate text-xs text-gray-500">{subtitle(p.id)}</span>
               </span>
             </button>
           ))}

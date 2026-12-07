@@ -52,7 +52,7 @@ export function ProfileNudgeBanner({ userId, card, onGo }: {
             <p className="text-sm font-semibold text-gray-800 leading-tight">{title}</p>
             <p className="text-xs text-gray-600 mt-0.5">{text}</p>
           </div>
-          <button type="button" onClick={dismiss} className="p-1 text-gray-400 hover:text-gray-600 shrink-0" aria-label="Cerrar aviso">
+          <button type="button" onClick={dismiss} className="p-1 text-gray-500 hover:text-gray-600 shrink-0" aria-label="Cerrar aviso">
             ✕
           </button>
         </div>

@@ -31,7 +31,7 @@ export function NavTournamentsSection({ tournaments, divisions, registrations, o
 
   return (
     <div className="px-1 py-1">
-      <p className="text-white/40 text-[10px] font-semibold uppercase tracking-wider px-3 mb-1">Torneos activos</p>
+      <p className="text-white/70 text-xs font-semibold uppercase tracking-wider px-3 mb-1">Torneos activos</p>
       {tournaments.map(t => {
         const divs = divisions.filter(d =>
           registrations.some(r => r.tournament_id === t.id && r.division_id === d.id)

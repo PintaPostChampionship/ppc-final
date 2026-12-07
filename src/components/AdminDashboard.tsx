@@ -99,14 +99,15 @@ export function AdminDashboard({
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 to-gray-100 text-gray-800">
-      <div className="max-w-6xl mx-auto px-4 py-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+      {/* Cabecera oscura, igual que el resto de la web */}
+      <div className="bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900">
+        <div className="max-w-6xl mx-auto px-4 py-5">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-3">
-            <button onClick={onBack} className="text-gray-500 hover:text-emerald-700 transition">
+            <button onClick={onBack} className="text-white/90 hover:text-white transition">
               ← Volver
             </button>
-            <h1 className="text-lg sm:text-2xl font-bold">📊 Dashboard Admin</h1>
+            <h1 className="text-lg sm:text-2xl font-bold text-white">📊 Dashboard Admin</h1>
           </div>
           {dashboardTab !== 'manage' && <select
             value={selectedTournamentId}
@@ -123,6 +124,9 @@ export function AdminDashboard({
             ))}
           </select>}
         </div>
+        </div>
+      </div>
+      <div className="max-w-6xl mx-auto px-4 py-6">
 
         {/* Tabs */}
         <div className="flex mb-6 bg-white rounded-lg p-1 border border-gray-200">
@@ -411,7 +415,7 @@ function ProgressSection({
         <div className="bg-white rounded-xl p-4 border border-gray-200">
           <div className="text-2xl sm:text-3xl font-bold text-gray-800">{timePercent}%</div>
           <div className="text-xs text-gray-500 mt-1">Tiempo transcurrido</div>
-          <div className="text-[10px] text-gray-500 mt-0.5">Queda {100 - timePercent}% del plazo</div>
+          <div className="text-xs text-gray-500 mt-0.5">Queda {100 - timePercent}% del plazo</div>
         </div>
         <div className="bg-white rounded-xl p-4 border border-gray-200">
           <div className="text-2xl sm:text-3xl font-bold text-gray-800">{totalPlayed}/{totalExpected}</div>
@@ -421,13 +425,13 @@ function ProgressSection({
           <div className="text-2xl sm:text-3xl font-bold text-amber-700">{daysRemaining}d</div>
           <div className="text-xs text-gray-500 mt-1">Para cerrar fase de grupos</div>
           {tournamentEndDate && endDate && tournamentEndDate.getTime() !== endDate.getTime() && (
-            <div className="text-[10px] text-gray-500 mt-0.5">Final: {primary?.end_date?.slice(5)}</div>
+            <div className="text-xs text-gray-500 mt-0.5">Final: {primary?.end_date?.slice(5)}</div>
           )}
         </div>
         <div className="bg-white rounded-xl p-4 border border-gray-200">
           <div className="text-2xl sm:text-3xl font-bold text-rose-700">{requiredPerWeek}</div>
           <div className="text-xs text-gray-500 mt-1">Partidos/sem necesarios</div>
-          <div className="text-[10px] text-gray-500 mt-0.5">Actual: {avgPerWeek}/sem</div>
+          <div className="text-xs text-gray-500 mt-0.5">Actual: {avgPerWeek}/sem</div>
         </div>
       </div>
 
@@ -443,7 +447,7 @@ function ProgressSection({
             </div>
             <div className="space-y-2">
               <div>
-                <div className="flex items-center justify-between text-[10px] text-gray-500 mb-0.5">
+                <div className="flex items-center justify-between text-xs text-gray-500 mb-0.5">
                   <span>⏱ Tiempo ({timePercent}%)</span>
                   <span>{elapsedDays}d de {totalDays}d</span>
                 </div>
@@ -452,7 +456,7 @@ function ProgressSection({
                 </div>
               </div>
               <div>
-                <div className="flex items-center justify-between text-[10px] text-gray-500 mb-0.5">
+                <div className="flex items-center justify-between text-xs text-gray-500 mb-0.5">
                   <span>🎾 Partidos ({overallPercent}%)</span>
                   <span>{totalPlayed} de {totalExpected}</span>
                 </div>
@@ -491,7 +495,7 @@ function ProgressSection({
       <div className="bg-white rounded-xl p-5 border border-gray-200 mb-6">
         <h2 className="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4">Progreso por División</h2>
         {isCombined && (
-          <div className="flex items-center gap-4 text-[10px] text-gray-500 mb-3">
+          <div className="flex items-center gap-4 text-xs text-gray-500 mb-3">
             <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block" /> Hombres</span>
             <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full inline-block" style={{ backgroundColor: '#be6a7a' }} /> Mujeres</span>
           </div>
@@ -504,11 +508,11 @@ function ProgressSection({
                   <div className="w-3 h-3 rounded-full" style={{ backgroundColor: div.color }} />
                   <span className="text-sm font-medium">{div.name}</span>
                   {isCombined && (
-                    <span className={`text-[9px] px-1.5 py-0.5 rounded-full ${div.league === 'wppc' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}`}>
+                    <span className={`text-xs px-1.5 py-0.5 rounded-full ${div.league === 'wppc' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}`}>
                       {div.league === 'wppc' ? 'M' : 'H'}
                     </span>
                   )}
-                  <span className="text-[10px] text-gray-500">({div.activePlayers} jugadores)</span>
+                  <span className="text-xs text-gray-500">({div.activePlayers} jugadores)</span>
                 </div>
                 <span className="text-xs text-gray-500">
                   {div.playedMatches}/{div.expectedMatches} ({div.percent}%)
@@ -538,17 +542,17 @@ function ProgressSection({
                 const heightPct = (w.played / maxPlayed) * 100;
                 return (
                   <div key={w.weekNum} className="flex-1 flex flex-col items-center justify-end h-full gap-1">
-                    <span className="text-[10px] font-semibold text-gray-700">{w.played}</span>
+                    <span className="text-xs font-semibold text-gray-700">{w.played}</span>
                     <div
                       className={`w-full rounded-t-md ${w.played >= requiredPerWeek ? 'bg-emerald-600' : 'bg-amber-600'}`}
                       style={{ height: `${Math.max(heightPct, 8)}%` }}
                     />
-                    <span className="text-[9px] text-gray-500">{w.weekLabel}</span>
+                    <span className="text-xs text-gray-500">{w.weekLabel}</span>
                   </div>
                 );
               })}
             </div>
-            <div className="flex items-center justify-between mt-3 text-[10px] text-gray-500">
+            <div className="flex items-center justify-between mt-3 text-xs text-gray-500">
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-emerald-600 inline-block" /> ≥ ritmo necesario</span>
                 <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-amber-600 inline-block" /> bajo ritmo</span>
@@ -742,7 +746,7 @@ function DivisionSettings({
         ) : (
           <div className="space-y-1">
             {/* Header */}
-            <div className="grid grid-cols-[1fr_auto_auto] gap-2 px-3 py-2 text-[10px] text-gray-500 uppercase tracking-wider border-b border-gray-200">
+            <div className="grid grid-cols-[1fr_auto_auto] gap-2 px-3 py-2 text-xs text-gray-500 uppercase tracking-wider border-b border-gray-200">
               <span>Jugador</span>
               <span className="w-20 text-center">División</span>
               <span className="w-24 text-center">Estado</span>
@@ -785,7 +789,7 @@ function DivisionSettings({
           </div>
         )}
 
-        <div className="mt-4 text-[10px] text-gray-500">
+        <div className="mt-4 text-xs text-gray-500">
           Click en el estado para cambiar entre Activo y Retirado. Los jugadores retirados no cuentan para la tabla de posiciones.
         </div>
       </div>
@@ -910,9 +914,9 @@ function PintsRanking({
           {displayData.map((p, i) => (
             <div key={p.id} className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="text-gray-500 w-4 text-right text-[11px] shrink-0">{i + 1}.</span>
+                <span className="text-gray-500 w-4 text-right text-xs shrink-0">{i + 1}.</span>
                 <span className="text-gray-800 text-xs sm:text-sm font-medium truncate">{p.name}</span>
-                <span className="text-[9px] sm:text-[10px] text-gray-500 shrink-0">({p.division})</span>
+                <span className="text-xs sm:text-xs text-gray-500 shrink-0">({p.division})</span>
               </div>
               <span className="text-amber-700 font-bold text-sm ml-2 shrink-0">
                 {showRatio
@@ -924,7 +928,7 @@ function PintsRanking({
           ))}
         </div>
         {showRatio && (
-          <p className="text-[10px] text-gray-500 mt-3">Mínimo 2 partidos jugados para aparecer en el ratio.</p>
+          <p className="text-xs text-gray-500 mt-3">Mínimo 2 partidos jugados para aparecer en el ratio.</p>
         )}
       </div>
 
@@ -994,7 +998,7 @@ function PintsRanking({
               <div key={`${l.divName}-${l.tournament}-${i}`} className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span className="text-gray-800 text-xs sm:text-sm font-medium truncate">{l.name}</span>
-                  <span className="text-[9px] sm:text-[10px] text-gray-500 shrink-0">({l.divName})</span>
+                  <span className="text-xs sm:text-xs text-gray-500 shrink-0">({l.divName})</span>
                 </div>
                 <span className="text-amber-700 font-bold text-sm ml-2 shrink-0">
                   {showRatio ? `${l.ratio.toFixed(2)} (${l.pints}/${l.played})` : `🍻 ${l.pints}`}
@@ -1130,9 +1134,9 @@ function PlayerActivityRanking({
             {data.top10.map((p, i) => (
               <div key={`top-${p.id}`} className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-gray-500 w-4 text-right text-[11px] shrink-0">{i + 1}.</span>
+                  <span className="text-gray-500 w-4 text-right text-xs shrink-0">{i + 1}.</span>
                   <span className="text-gray-800 text-xs sm:text-sm font-medium truncate">{p.name}</span>
-                  <span className="text-[9px] sm:text-[10px] text-gray-500 shrink-0">({p.division})</span>
+                  <span className="text-xs sm:text-xs text-gray-500 shrink-0">({p.division})</span>
                 </div>
                 <span className="text-emerald-700 font-bold text-sm ml-2 shrink-0">{p.count}</span>
               </div>
@@ -1147,9 +1151,9 @@ function PlayerActivityRanking({
             {data.bottom10.map((p, i) => (
               <div key={`bot-${p.id}`} className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-gray-500 w-4 text-right text-[11px] shrink-0">{i + 1}.</span>
+                  <span className="text-gray-500 w-4 text-right text-xs shrink-0">{i + 1}.</span>
                   <span className="text-gray-800 text-xs sm:text-sm font-medium truncate">{p.name}</span>
-                  <span className="text-[9px] sm:text-[10px] text-gray-500 shrink-0">({p.division})</span>
+                  <span className="text-xs sm:text-xs text-gray-500 shrink-0">({p.division})</span>
                 </div>
                 <span className={`font-bold text-sm ml-2 shrink-0 ${p.count === 0 ? 'text-rose-700' : 'text-amber-700'}`}>{p.count}</span>
               </div>

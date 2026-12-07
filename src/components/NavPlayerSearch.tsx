@@ -98,7 +98,7 @@ export function NavPlayerSearch({ profiles, registrations, tournaments, division
                 <div className="min-w-0">
                   <p className="text-white text-sm font-medium truncate">{player.name}</p>
                   {ctx && (
-                    <p className="text-white/50 text-[11px] truncate">{ctx.division.name}</p>
+                    <p className="text-white/50 text-xs truncate">{ctx.division.name}</p>
                   )}
                 </div>
               </button>
@@ -108,7 +108,7 @@ export function NavPlayerSearch({ profiles, registrations, tournaments, division
       )}
 
       {query.trim() && results.length === 0 && (
-        <p className="text-white/40 text-xs px-3 py-2">Sin resultados</p>
+        <p className="text-white/70 text-xs px-3 py-2">Sin resultados</p>
       )}
     </div>
   );

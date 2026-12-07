@@ -58,7 +58,7 @@ const THEMES: Theme[] = [
     roundBadgeBg: 'bg-[#4ade80]/10 border border-[#4ade80]/30',
     roundBadgeTxt: 'text-[#4ade80]',
     sponsorSlot: (
-      <span className="text-[10px] text-[#4ade80]/80 uppercase tracking-wider font-semibold">PPC Edición 5</span>
+      <span className="text-xs text-[#4ade80]/80 uppercase tracking-wider font-semibold">PPC Edición 5</span>
     ),
   },
   {
@@ -72,7 +72,7 @@ const THEMES: Theme[] = [
     nameTxt: 'text-white',
     scoreTxt: 'text-white font-mono',
     pointsTxt: 'text-sky-300 font-bold',
-    headerTxt: 'text-slate-400',
+    headerTxt: 'text-slate-500',
     divider: 'border-slate-700/60',
     roundBadgeBg: 'bg-sky-500/10 border border-sky-500/30',
     roundBadgeTxt: 'text-sky-300',
@@ -105,7 +105,7 @@ const THEMES: Theme[] = [
     nameTxt: 'text-white',
     scoreTxt: 'text-white font-mono',
     pointsTxt: 'text-slate-200 font-bold',
-    headerTxt: 'text-slate-400',
+    headerTxt: 'text-slate-500',
     divider: 'border-slate-600/40',
     roundBadgeBg: 'bg-slate-400/10 border border-slate-400/30',
     roundBadgeTxt: 'text-slate-300',
@@ -142,7 +142,7 @@ const THEMES: Theme[] = [
     roundBadgeBg: 'bg-[#f472b6]/10 border border-[#f472b6]/30',
     roundBadgeTxt: 'text-[#f472b6]',
     sponsorSlot: (
-      <span className="text-[10px] text-[#f472b6]/80 uppercase tracking-wider font-semibold">WPPC Edición 2</span>
+      <span className="text-xs text-[#f472b6]/80 uppercase tracking-wider font-semibold">WPPC Edición 2</span>
     ),
   },
 ];
@@ -176,7 +176,7 @@ function ScoreRow({
         return <img src="/forest-logo.png" alt="" className="w-4 h-4 object-contain" />;
       case 'ball':
       default:
-        return <span className="text-[10px]">🎾</span>;
+        return <span className="text-xs">🎾</span>;
     }
   };
 
@@ -227,11 +227,11 @@ function ScoreboardCard({ theme, match, large, serveStyle = 'ball' }: {
     <div className={`rounded-2xl p-4 ${theme.bg} ${theme.glowEffect || ''} ${large ? 'p-6' : ''}`}>
       {/* Top bar: round badge + tournament */}
       <div className="flex items-center justify-between mb-3">
-        <div className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-[0.15em] ${theme.roundBadgeBg} ${theme.roundBadgeTxt}`}>
+        <div className={`px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-[0.15em] ${theme.roundBadgeBg} ${theme.roundBadgeTxt}`}>
           🏆 {match.round}
         </div>
         {theme.sponsorSlot || (
-          <span className={`text-[10px] ${theme.headerTxt} uppercase tracking-wider font-semibold`}>
+          <span className={`text-xs ${theme.headerTxt} uppercase tracking-wider font-semibold`}>
             {match.tournament}
           </span>
         )}
@@ -240,7 +240,7 @@ function ScoreboardCard({ theme, match, large, serveStyle = 'ball' }: {
       {/* Score table */}
       <div className={`rounded-xl overflow-hidden ${theme.scoreBg}`}>
         {/* Header row */}
-        <div className={`flex items-center text-[9px] uppercase tracking-wider ${theme.headerTxt} border-b ${theme.divider}`}>
+        <div className={`flex items-center text-xs uppercase tracking-wider ${theme.headerTxt} border-b ${theme.divider}`}>
           <div className="flex-1 pl-4 py-1.5">Jugador</div>
           <div className="flex items-center">
             {match.completedSets.map((_, i) => (
@@ -277,7 +277,7 @@ function ScoreboardCard({ theme, match, large, serveStyle = 'ball' }: {
 
       {/* Web URL bottom right */}
       <div className="mt-2 text-right">
-        <span className={`text-[9px] ${theme.headerTxt} opacity-50`}>ppctennis.vercel.app</span>
+        <span className={`text-xs ${theme.headerTxt} opacity-50`}>ppctennis.vercel.app</span>
       </div>
     </div>
   );

@@ -236,7 +236,7 @@ function PointTimeline({ points, format }: { points: PointLog[]; format: string 
         return (
           <div key={si}>
             <div className="flex items-center gap-1.5 mb-1.5">
-              <span className="text-white/70 text-[11px] font-medium">{setLabel}</span>
+              <span className="text-white/70 text-xs font-medium">{setLabel}</span>
               {setIcon}
             </div>
             <div className="flex flex-wrap gap-0.5 items-center">
@@ -266,7 +266,7 @@ function PointTimeline({ points, format }: { points: PointLog[]; format: string 
       {simulated.remainder.length > 0 && (
         <div>
           <div className="flex items-center gap-1.5 mb-1.5">
-            <span className="text-white/50 text-[11px] font-medium italic">En curso...</span>
+            <span className="text-white/50 text-xs font-medium italic">En curso...</span>
           </div>
           <div className="flex flex-wrap gap-0.5 items-center">
             {simulated.remainder.map((pt, i) => (
@@ -374,7 +374,7 @@ function StatsSummary({ points, duration }: { points: PointLog[]; duration: numb
       {/* Contextual insights */}
       <div className="bg-white/5 rounded-xl p-3 border border-white/10 col-span-2">
         <p className="text-white/50 text-xs mb-2">💡 Insights</p>
-        <ul className="space-y-1.5 text-white/70 text-[11px]">
+        <ul className="space-y-1.5 text-white/70 text-xs">
           {p1Pct >= 55 && <li>✅ Dominaste el partido ({p1Pct}% de puntos ganados)</li>}
           {p1Pct < 45 && <li>⚠️ Tu rival ganó más puntos ({100 - p1Pct}%). Revisa momentos de presión.</li>}
           {p1Pct >= 45 && p1Pct < 55 && <li>⚖️ Partido parejo — la diferencia estuvo en momentos clave.</li>}
@@ -416,19 +416,19 @@ function HRvsWinRate({ points }: { points: PointLog[] }) {
       <div className="bg-white/5 rounded-xl p-3 border border-white/10 space-y-2">
         {zoneStats.map((z, i) => (
           <div key={i} className="flex items-center gap-2">
-            <span className="text-white/50 text-[10px] w-14">{z.label}</span>
+            <span className="text-white/50 text-xs w-14">{z.label}</span>
             <div className="flex-1 h-5 rounded-full bg-white/10 overflow-hidden relative">
               <div
                 className="h-full rounded-full transition-all"
                 style={{ width: `${z.winPct}%`, backgroundColor: z.color }}
               />
-              <span className="absolute inset-0 flex items-center justify-center text-[10px] text-white font-bold drop-shadow">
+              <span className="absolute inset-0 flex items-center justify-center text-xs text-white font-bold drop-shadow">
                 {z.winPct}% ({z.won}/{z.total})
               </span>
             </div>
           </div>
         ))}
-        <p className="text-white/30 text-[9px] mt-1">
+        <p className="text-white/30 text-xs mt-1">
           Do you perform better rested or under pressure?
         </p>
       </div>
@@ -520,7 +520,7 @@ function MomentumChart({ points }: { points: PointLog[] }) {
         <text x={padding.left} y={height - 4} className="fill-white/40" fontSize={9}>Start</text>
         <text x={width - padding.right} y={height - 4} textAnchor="end" className="fill-white/40" fontSize={9}>End</text>
       </svg>
-      <p className="text-white/30 text-[9px] mt-1">Green line = your rolling win rate. Red dashed = HR trend. When they diverge, fatigue affects performance.</p>
+      <p className="text-white/30 text-xs mt-1">Green line = your rolling win rate. Red dashed = HR trend. When they diverge, fatigue affects performance.</p>
     </div>
   );
 }
@@ -580,7 +580,7 @@ function IntensityScatter({ points }: { points: PointLog[] }) {
         <text x={padding.left} y={height - 4} className="fill-white/40" fontSize={9}>Match start →</text>
         <text x={width - padding.right} y={height - 4} textAnchor="end" className="fill-white/40" fontSize={9}>End</text>
       </svg>
-      <p className="text-white/30 text-[9px] mt-1">Each dot = one point. Y-axis = your HR. Green dots above red = you win more at high intensity.</p>
+      <p className="text-white/30 text-xs mt-1">Each dot = one point. Y-axis = your HR. Green dots above red = you win more at high intensity.</p>
     </div>
   );
 }
@@ -979,11 +979,11 @@ export default function MatchAnalytics({ currentUser }: { currentUser: Profile }
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
               {session.match_id ? (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Oficial</span>
+                <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Oficial</span>
               ) : (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-white/10 text-white/60 border border-white/20">Amistoso</span>
+                <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-white/10 text-white/60 border border-white/20">Amistoso</span>
               )}
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-white/10 text-white/60">{FORMAT_LABELS[session.format] || session.format}</span>
+              <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-white/10 text-white/60">{FORMAT_LABELS[session.format] || session.format}</span>
             </div>
             <span className="text-white/70 text-xs">{formatDate(session.created_at)}</span>
           </div>
@@ -1002,7 +1002,7 @@ export default function MatchAnalytics({ currentUser }: { currentUser: Profile }
           <div className="flex items-center justify-between mb-2">
             <span className="text-white/90 text-sm font-medium">📝 Análisis</span>
             {session.analysis_text && (
-              <button onClick={() => { setSessions(prev => prev.map(s => s.id === session.id ? { ...s, analysis_text: null } : s)); generateAnalysis(session.id); }} disabled={analysisLoading === session.id} className="px-2 py-1 rounded-lg text-[10px] text-white/50 hover:text-white/80 hover:bg-white/10 transition disabled:opacity-50" title="Regenerar">↻</button>
+              <button onClick={() => { setSessions(prev => prev.map(s => s.id === session.id ? { ...s, analysis_text: null } : s)); generateAnalysis(session.id); }} disabled={analysisLoading === session.id} className="px-2 py-1 rounded-lg text-xs text-white/50 hover:text-white/80 hover:bg-white/10 transition disabled:opacity-50" title="Regenerar">↻</button>
             )}
           </div>
           {analysisLoading === session.id ? (
@@ -1034,7 +1034,7 @@ export default function MatchAnalytics({ currentUser }: { currentUser: Profile }
           <p className="text-white/90 text-sm font-medium mb-2">🎾 Punto a Punto</p>
           <div className="bg-white/5 rounded-xl p-3 border border-white/10">
             <PointTimeline points={session.point_log} format={session.format} />
-            <div className="flex items-center gap-3 mt-2 text-[10px] text-white/40">
+            <div className="flex items-center gap-3 mt-2 text-xs text-white/40">
               <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-400" /> Yo</span>
               <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-400" /> Rival</span>
               <span className="flex items-center gap-1"><span className="w-px h-3 bg-white/30 inline-block" /> Game</span>
@@ -1056,7 +1056,7 @@ export default function MatchAnalytics({ currentUser }: { currentUser: Profile }
             <button
               key={f}
               onClick={() => setFilterType(f)}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition capitalize ${
+              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition capitalize ${
                 filterType === f
                   ? "bg-white/20 text-white"
                   : "bg-white/5 text-white/40 hover:bg-white/10"
@@ -1071,7 +1071,7 @@ export default function MatchAnalytics({ currentUser }: { currentUser: Profile }
           <select
             value={filterMonth}
             onChange={(e) => setFilterMonth(e.target.value)}
-            className="px-2 py-1 rounded-lg text-[11px] bg-white/10 text-white/70 border border-white/10 outline-none"
+            className="px-2 py-1 rounded-lg text-xs bg-white/10 text-white/70 border border-white/10 outline-none"
           >
             <option value="todos">Todos los meses</option>
             {availableMonths.map(m => {
@@ -1081,7 +1081,7 @@ export default function MatchAnalytics({ currentUser }: { currentUser: Profile }
             })}
           </select>
         )}
-        <span className="text-white/60 text-[11px] ml-auto">{filteredSessions.length} partidos</span>
+        <span className="text-white/60 text-xs ml-auto">{filteredSessions.length} partidos</span>
       </div>
 
       {/* Match list — vertical */}
@@ -1102,17 +1102,17 @@ export default function MatchAnalytics({ currentUser }: { currentUser: Profile }
                     {!rival && isFriendly && <p className="text-white/40 text-xs italic">Amistoso</p>}
                   </div>
                   <div className="text-right">
-                    <p className="text-white/70 text-[11px]">
+                    <p className="text-white/70 text-xs">
                       {new Date(session.created_at).toLocaleDateString("es-ES", { day: "numeric", month: "short" })}
                     </p>
                     <div className="flex items-center gap-1.5 justify-end mt-0.5">
                       {session.match_id ? (
-                        <span className="text-[9px] text-emerald-300 font-medium">Oficial</span>
+                        <span className="text-xs text-emerald-300 font-medium">Oficial</span>
                       ) : (
-                        <span className="text-[9px] text-white/50">Amistoso</span>
+                        <span className="text-xs text-white/50">Amistoso</span>
                       )}
-                      <span className="text-white/50 text-[10px]">{formatDuration(session.duration_secs)}</span>
-                      {session.avg_hr > 0 && <span className="text-white/50 text-[10px]">❤️{session.avg_hr}</span>}
+                      <span className="text-white/50 text-xs">{formatDuration(session.duration_secs)}</span>
+                      {session.avg_hr > 0 && <span className="text-white/50 text-xs">❤️{session.avg_hr}</span>}
                     </div>
                   </div>
                 </div>

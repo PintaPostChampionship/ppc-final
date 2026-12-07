@@ -163,12 +163,12 @@ export function GoatRegistration({ currentUser, onBack }: GoatRegistrationProps)
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-emerald-50 via-white to-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900">
       {/* Header */}
       <div className="max-w-3xl mx-auto px-4 pt-6 pb-4">
         <button
           onClick={onBack}
-          className="mb-4 inline-flex items-center gap-1.5 text-sm text-emerald-700 hover:text-emerald-900 font-medium transition"
+          className="mb-4 inline-flex items-center gap-1.5 text-sm text-white/90 hover:text-white font-medium transition"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -194,10 +194,10 @@ export function GoatRegistration({ currentUser, onBack }: GoatRegistrationProps)
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-yellow-50 border border-yellow-200 text-sm text-yellow-800 font-medium">
               <span>📅</span>
               <span>Sábado 22 de Agosto, 2026</span>
-              <span className="text-yellow-400">•</span>
+              <span className="text-yellow-600">•</span>
               <span>Finales PPC</span>
             </div>
-            <p className="text-gray-400 text-xs mt-3">
+            <p className="text-gray-500 text-xs mt-3">
               Se invita a todos los participantes a vestir una prenda o accesorio amarillo 💛
             </p>
           </div>
@@ -412,7 +412,7 @@ export function GoatRegistration({ currentUser, onBack }: GoatRegistrationProps)
 
           {/* Progress bar */}
           <div className="mb-6">
-            <div className="flex justify-between text-[11px] text-gray-400 mb-1">
+            <div className="flex justify-between text-xs text-gray-500 mb-1">
               <span>{mainList.length} / {MAX_PLAYERS}</span>
               <span>{mainList.length >= MAX_PLAYERS ? 'Completo' : `${MAX_PLAYERS - mainList.length} restantes`}</span>
             </div>
@@ -470,7 +470,7 @@ export function GoatRegistration({ currentUser, onBack }: GoatRegistrationProps)
               )}
 
               {/* Notification reminder */}
-              <p className="text-xs text-gray-400 mt-2 text-center max-w-xs">
+              <p className="text-xs text-gray-500 mt-2 text-center max-w-xs">
                 🔔 Recuerda activar notificaciones (Menú → Notificaciones) para que te avisemos cuando sea tu turno.
               </p>
             </div>
@@ -494,7 +494,7 @@ export function GoatRegistration({ currentUser, onBack }: GoatRegistrationProps)
           <>
             {/* Main list */}
             <div className="mb-8">
-              <h2 className="text-base font-bold text-gray-900 mb-3">
+              <h2 className="text-base font-bold text-white mb-3">
                 Participantes ({mainList.length}/{MAX_PLAYERS})
               </h2>
 
@@ -509,7 +509,7 @@ export function GoatRegistration({ currentUser, onBack }: GoatRegistrationProps)
                       key={p.id}
                       className="flex items-center gap-3 rounded-xl bg-white border border-gray-100 shadow-sm px-4 py-3"
                     >
-                      <span className="text-xs font-bold text-gray-400 w-5 text-right">{i + 1}</span>
+                      <span className="text-xs font-bold text-gray-500 w-5 text-right">{i + 1}</span>
                       <img
                         src={p.avatar_url || '/default-avatar.png'}
                         alt=""

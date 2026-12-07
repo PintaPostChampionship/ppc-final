@@ -2,6 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  h1, h2, h3 { font-family: theme('fontFamily.display'); letter-spacing: 0.005em; }
+}
+
+/* ── Temas de color ──────────────────────────────────────────────
+   La marca (clases `emerald-*` y `brand-*` de Tailwind) lee estas variables.
+   Verde (Court) es el predeterminado; Azul (Hard court) y Café (Clay) se activan
+   con <html data-theme="azul"> / <html data-theme="cafe">. Valores en canales RGB. */
+:root,
+:root[data-theme="verde"] {
+  --brand-50: 238 247 242;  --brand-100: 213 236 225; --brand-200: 171 216 197;
+  --brand-300: 120 192 161; --brand-400: 63 159 128;  --brand-500: 29 133 103;
+  --brand-600: 20 108 84;   --brand-700: 15 84 66;    --brand-800: 11 66 51;
+  --brand-900: 7 44 34;
+}
+:root[data-theme="azul"] {
+  --brand-50: 238 244 255;  --brand-100: 219 231 254; --brand-200: 191 211 254;
+  --brand-300: 143 177 251; --brand-400: 91 138 240;  --brand-500: 47 102 230;
+  --brand-600: 29 78 216;   --brand-700: 30 64 175;   --brand-800: 27 53 137;
+  --brand-900: 23 42 102;
+}
+:root[data-theme="cafe"] {
+  --brand-50: 251 243 238;  --brand-100: 245 225 212; --brand-200: 235 194 168;
+  --brand-300: 221 154 111; --brand-400: 200 113 63;  --brand-500: 184 90 43;
+  --brand-600: 168 69 31;   --brand-700: 138 55 25;   --brand-800: 110 44 21;
+  --brand-900: 78 31 15;
+}
+
 /* Desktop: push content when nav sidebar is open */
 @media (min-width: 1024px) {
   body.nav-open > #root > div {

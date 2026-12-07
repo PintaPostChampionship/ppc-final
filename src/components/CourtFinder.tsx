@@ -458,23 +458,23 @@ function VenueCard({ venue, filterDate, filterTimeRange, filterDuration, allDate
   return (
     <div className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
       {/* Header */}
-      <div className="px-4 py-3 bg-gradient-to-r from-emerald-50 to-white border-b border-gray-100 cursor-pointer"
+      <div className="px-4 py-3 bg-gradient-to-r from-emerald-50/50 to-white border-b border-gray-100 cursor-pointer"
         onClick={() => setExpanded(!expanded)}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="text-gray-400 text-xs">{expanded ? "▼" : "▶"}</span>
+            <span className="text-gray-500 text-xs">{expanded ? "▼" : "▶"}</span>
             <div>
               <h3 className="font-semibold text-gray-900 text-sm sm:text-base">
                 {venue.name}
                 {venue.floodlit === true && <span className="ml-1.5 text-xs text-amber-500" title="Tiene luces">💡</span>}
-                {venue.floodlit === false && <span className="ml-1.5 text-xs text-gray-300" title="Sin luces">🌙</span>}
+                {venue.floodlit === false && <span className="ml-1.5 text-xs text-gray-500" title="Sin luces">🌙</span>}
               </h3>
-              {venue.distance != null && <span className="text-xs text-gray-400">{venue.distance.toFixed(1)} km</span>}
+              {venue.distance != null && <span className="text-xs text-gray-500">{venue.distance.toFixed(1)} km</span>}
               {bookingWindowLines(venue.name).length > 0 && (
                 <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                  <span className="text-[10px]" title="Ventana de reserva">🗓️</span>
+                  <span className="text-xs" title="Ventana de reserva">🗓️</span>
                   {bookingWindowLines(venue.name).map((line, i) => (
-                    <span key={i} className="text-[10px] text-gray-500 leading-tight">
+                    <span key={i} className="text-xs text-gray-500 leading-tight">
                       {line}{i < bookingWindowLines(venue.name).length - 1 ? " ·" : ""}
                     </span>
                   ))}
@@ -496,7 +496,7 @@ function VenueCard({ venue, filterDate, filterTimeRange, filterDuration, allDate
                       : "border-gray-300 hover:border-amber-400 hover:text-amber-700 text-gray-500"
                 }`}>
                 🔔 {activeWatchCount > 0 ? `${activeWatchCount} alerta${activeWatchCount > 1 ? "s" : ""}` : "Crear alerta"}
-                <span className={`text-[10px] transition ${showWatch ? "rotate-180" : ""}`}>▼</span>
+                <span className={`text-xs transition ${showWatch ? "rotate-180" : ""}`}>▼</span>
               </button>
             )}
             <a href={googleMapsUrl(venue.lat, venue.lng)} target="_blank" rel="noopener noreferrer"
@@ -536,7 +536,7 @@ function VenueCard({ venue, filterDate, filterTimeRange, filterDuration, allDate
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-semibold text-gray-500 uppercase">{formatDate(date)}</span>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-gray-400">{totalCourts} cancha{totalCourts !== 1 ? "s" : ""}</span>
+                    <span className="text-xs text-gray-500">{totalCourts} cancha{totalCourts !== 1 ? "s" : ""}</span>
                     {bookingLink && (
                       <a href={bookingLink} target="_blank" rel="noopener noreferrer"
                         className={`text-xs font-semibold px-2.5 py-1 rounded-md transition active:scale-95 ${
@@ -560,7 +560,7 @@ function VenueCard({ venue, filterDate, filterTimeRange, filterDuration, allDate
                             ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
                             : "bg-white text-gray-700 border-gray-300 hover:border-emerald-400 hover:text-emerald-700"
                         }`}>
-                        {time} <span className={isThisSelected ? "text-emerald-100" : "text-gray-400"}>({courts.length})</span>
+                        {time} <span className={isThisSelected ? "text-emerald-100" : "text-gray-500"}>({courts.length})</span>
                       </button>
                     );
                   })}
@@ -572,7 +572,7 @@ function VenueCard({ venue, filterDate, filterTimeRange, filterDuration, allDate
                       <a key={idx} href={court.booking_link} target="_blank" rel="noopener noreferrer"
                         className="text-xs px-2.5 py-1.5 rounded-md border border-gray-200 bg-white hover:border-emerald-400 hover:bg-emerald-50 transition flex items-center gap-1.5">
                         <span className="text-gray-700">{court.court_name || `Cancha ${idx + 1}`}</span>
-                        {court.price_gbp != null && <span className="text-gray-400">£{court.price_gbp.toFixed(0)}</span>}
+                        {court.price_gbp != null && <span className="text-gray-500">£{court.price_gbp.toFixed(0)}</span>}
                         <span className="text-emerald-600 font-semibold">→</span>
                       </a>
                     ))}
@@ -593,7 +593,7 @@ function VenueCard({ venue, filterDate, filterTimeRange, filterDuration, allDate
         </div>
       )}
       {expanded && filteredSlots.length === 0 && venue.platform !== "courtside" && (
-        <div className="px-4 py-3 text-xs text-gray-400 italic">Sin disponibilidad — crea una alerta para que te avisemos</div>
+        <div className="px-4 py-3 text-xs text-gray-500 italic">Sin disponibilidad — crea una alerta para que te avisemos</div>
       )}
     </div>
   );
@@ -722,7 +722,7 @@ function CourtMap({ venues, onVenueClick, selectedVenue, userLat, userLng, onBou
   }, [venues, selectedVenue, userLat, userLng, reportVisible]);
 
   if (!userLat || !userLng) {
-    return <div className="w-full h-80 sm:h-[420px] rounded-xl border border-gray-200 shadow-sm bg-gray-50 flex items-center justify-center text-sm text-gray-400">Cargando mapa...</div>;
+    return <div className="w-full h-80 sm:h-[420px] rounded-xl border border-gray-200 shadow-sm bg-gray-50 flex items-center justify-center text-sm text-gray-500">Cargando mapa...</div>;
   }
   return <div ref={mapRef} className="w-full h-80 sm:h-[420px] rounded-xl border border-gray-200 shadow-sm z-0" />;
 }
@@ -1112,7 +1112,7 @@ export default function CourtFinder({ onBack, currentUserId, isAdmin, profiles }
 
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-emerald-50 via-white to-gray-100 pb-10">
+    <div className="w-full min-h-screen bg-white pb-10">
       {/* Toast notification */}
       {toast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50">
@@ -1124,9 +1124,8 @@ export default function CourtFinder({ onBack, currentUserId, isAdmin, profiles }
       )}
       <div className="w-full max-w-4xl mx-auto px-4">
         {/* Header */}
-        <div className="flex items-center justify-between py-4">
-          <button onClick={onBack} className="text-sm text-gray-600 hover:text-emerald-700 transition">← Volver</button>
-          {data && <span className="text-xs text-gray-400">
+        <div className="flex items-center justify-end py-4">
+          {data && <span className="text-xs text-gray-500">
             Actualizado: {new Date(data.generated_at).toLocaleString("es-ES", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}
           </span>}
         </div>
@@ -1143,11 +1142,11 @@ export default function CourtFinder({ onBack, currentUserId, isAdmin, profiles }
           </button>
           <button onClick={() => setActiveTab('alerts')}
             className={`flex-1 text-sm font-medium py-2 px-4 rounded-md transition flex items-center justify-center gap-1.5 ${
-              activeTab === 'alerts' ? 'bg-white text-amber-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+              activeTab === 'alerts' ? 'bg-white text-amber-700 shadow-sm' : 'text-gray-600 hover:text-gray-800'
             }`}>
             🔔 Mis alertas
             {watchlist.size > 0 && (
-              <span className="text-[10px] bg-amber-500 text-white px-1.5 py-0.5 rounded-full font-bold">{watchlist.size}</span>
+              <span className="text-xs bg-amber-500 text-white px-1.5 py-0.5 rounded-full font-bold">{watchlist.size}</span>
             )}
           </button>
         </div>
@@ -1176,7 +1175,7 @@ export default function CourtFinder({ onBack, currentUserId, isAdmin, profiles }
               <div className="text-center py-12">
                 <div className="text-4xl mb-3">🔔</div>
                 <p className="text-gray-500 text-sm mb-2">No tienes alertas activas</p>
-                <p className="text-gray-400 text-xs mb-4">Crea alertas desde la vista de canchas para que te avisemos cuando se libere un horario.</p>
+                <p className="text-gray-500 text-xs mb-4">Crea alertas desde la vista de canchas para que te avisemos cuando se libere un horario.</p>
                 <button onClick={() => setActiveTab('courts')}
                   className="text-sm font-medium text-emerald-600 hover:text-emerald-800 transition">
                   ← Ir a canchas
@@ -1204,7 +1203,7 @@ export default function CourtFinder({ onBack, currentUserId, isAdmin, profiles }
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
                           <h3 className="font-semibold text-gray-800 text-sm truncate">{first.venue_name}</h3>
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${PLATFORM_COLORS[first.platform] || 'bg-gray-100 text-gray-600'}`}>
+                          <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${PLATFORM_COLORS[first.platform] || 'bg-gray-100 text-gray-600'}`}>
                             {PLATFORM_LABELS[first.platform] || first.platform}
                           </span>
                         </div>
@@ -1213,7 +1212,7 @@ export default function CourtFinder({ onBack, currentUserId, isAdmin, profiles }
                           <span>⏰ {hours}</span>
                           <span>{first.notify_by === 'app' ? '📱' : first.notify_by === 'email' ? '📧' : '📱📧'} {first.notify_by === 'both' ? 'Ambos' : first.notify_by === 'app' ? 'App' : 'Email'}</span>
                         </div>
-                        {ownerName && <p className="text-[11px] text-gray-400 mt-1">👤 {ownerName}</p>}
+                        {ownerName && <p className="text-xs text-gray-500 mt-1">👤 {ownerName}</p>}
                       </div>
                       <button
                         onClick={() => deleteAlertsForVenueDate(first.venue_slug, first.target_date)}
@@ -1363,11 +1362,11 @@ export default function CourtFinder({ onBack, currentUserId, isAdmin, profiles }
                     }}
                       className="w-full text-left px-3 py-2 text-sm hover:bg-emerald-50 transition flex justify-between items-center">
                       <span>{v.name}</span>
-                      <span className="text-xs text-gray-400">{v.postcode}</span>
+                      <span className="text-xs text-gray-500">{v.postcode}</span>
                     </button>
                   ))}
                   {venues.filter(v => v.name.toLowerCase().includes(searchQuery.toLowerCase()) || v.postcode.toLowerCase().includes(searchQuery.toLowerCase())).length === 0 && (
-                    <div className="px-3 py-2 text-sm text-gray-400">No encontrado</div>
+                    <div className="px-3 py-2 text-sm text-gray-500">No encontrado</div>
                   )}
                 </div>
               )}
@@ -1401,7 +1400,7 @@ export default function CourtFinder({ onBack, currentUserId, isAdmin, profiles }
           <div className="flex items-center justify-between text-sm text-gray-600 mb-3">
             <span>
               {totalFiltered} slot{totalFiltered !== 1 ? "s" : ""} en {displayVenues.length} cancha{displayVenues.length !== 1 ? "s" : ""}
-              {filterVenues.size === 0 && !showAll && <span className="text-xs text-gray-400 ml-1">(visibles en el mapa)</span>}
+              {filterVenues.size === 0 && !showAll && <span className="text-xs text-gray-500 ml-1">(visibles en el mapa)</span>}
             </span>
             {filterVenues.size > 0 && (
               <button onClick={() => setFilterVenues(new Set())}
@@ -1456,14 +1455,14 @@ export default function CourtFinder({ onBack, currentUserId, isAdmin, profiles }
                 <p className="text-xs text-amber-800 mb-3">
                   Si conoces una cancha que no aparece aquí, déjanos el nombre o el link y la agregaremos al monitor.
                 </p>
-                <p className="text-[11px] text-amber-700 italic mb-3">
+                <p className="text-xs text-amber-700 italic mb-3">
                   ⚠️ Recuerda que algunas canchas son privadas y no todos tienen acceso. Solo agregamos canchas públicas o con reserva abierta.
                 </p>
                 <a
                   href="https://wa.me/56999393161?text=Hola!%20Quiero%20sugerir%20una%20cancha%20para%20el%20monitor:%20"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition active:scale-95"
+                  className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-lg bg-amber-700 text-white hover:bg-amber-800 transition active:scale-95"
                 >
                   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M20.52 3.48A11.9 11.9 0 0012.06 0C5.67 0 .48 5.19.48 11.58c0 2.04.53 4.04 1.54 5.8L0 24l6.8-1.96a11.57 11.57 0 005.26 1.33h.01c6.39 0 11.58-5.19 11.58-11.58 0-3.09-1.2-6-3.4-8.21zM12.06 21.1h-.01a9.5 9.5 0 01-4.84-1.33l-.35-.2-4.03 1.16 1.15-3.93-.23-.4a9.55 9.55 0 01-1.45-5.08c0-5.26 4.28-9.54 9.55-9.54 2.55 0 4.95.99 6.76 2.8a9.49 9.49 0 012.79 6.75c0 5.27-4.28 9.55-9.54 9.55z"/>

@@ -32,6 +32,7 @@ import { PhotoCarousel3D } from './components/PhotoCarousel3D';
 import { GoatRegistration } from './components/GoatRegistration';
 import { ForestCupRegistration } from './components/ForestCupRegistration';
 import { ProfileNudgeBanner } from './components/ProfileNudgeBanner';
+import { ThemePicker } from './components/ThemePicker';
 import { matchProgress, matchesPerOpponent } from './lib/divisionProgress';
 import { divisionProfileSummary } from './lib/profileCompletion';
 import { isRegistrationOpen, isClosedError } from './lib/organizerUtils';
@@ -3381,6 +3382,65 @@ const App = () => {
   };
 
   // ── Nav Menu ──────────────────────────────────────────────────────────────
+  // Cabecera estándar: menú, logo, volver, título y perfil.
+  const renderAppHeader = (title: string, backLabel: string, onBackClick: () => void) => (
+    <header className="bg-white shadow-lg sticky top-0 z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowNavMenu(v => !v)}
+              className="p-3 sm:p-2 rounded-full hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0"
+              aria-label="Abrir menú"
+              title="Menú"
+            >
+              <svg className="w-7 h-7 sm:w-6 sm:h-6 text-gray-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+              </svg>
+            </button>
+            <img src="/ppc-logo.png" alt="PPC Logo" className="w-auto h-10 sm:h-12 md:h-14 lg:h-16 object-contain" />
+            <div className="ml-2">
+              <button
+                onClick={onBackClick}
+                className="text-emerald-700 hover:text-emerald-900 font-semibold text-sm mb-0.5 flex items-center gap-1"
+              >
+                {backLabel}
+              </button>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">{title}</h1>
+            </div>
+          </div>
+          {currentUser && (
+            <div className="flex items-center gap-2 md:gap-4">
+              <button
+                type="button"
+                onClick={goToMyPlayerProfile}
+                className="min-w-0 max-w-[58vw] md:max-w-none text-right hover:opacity-80 transition hidden sm:block"
+              >
+                <p className="truncate font-semibold text-gray-800">{uiName(currentUser.name)}</p>
+                <p className="truncate text-sm text-gray-600">{currentUserLatestTournamentName}</p>
+              </button>
+              <button
+                type="button"
+                onClick={goToMyPlayerProfile}
+                className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 shrink-0"
+                aria-label="Ir a mi perfil de jugador"
+                title="Ir a mi perfil de jugador"
+              >
+                <img
+                  src={avatarSrc(currentUser)}
+                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = '/default-avatar.png'; }}
+                  alt="Profile"
+                  className="h-10 w-10 rounded-full object-cover ring-1 ring-gray-200 hover:opacity-90 transition"
+                />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+
   const renderNavMenu = () => {
     if (!currentUser || !showNavMenu) return null;
 
@@ -3425,7 +3485,7 @@ const App = () => {
       >
         <span className="w-6 h-6 flex items-center justify-center shrink-0 opacity-80">{icon}</span>
         <span>{label}</span>
-        {beta && <span className="ml-auto text-[9px] bg-emerald-400/20 text-emerald-300 px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider">Beta</span>}
+        {beta && <span className="ml-auto text-xs bg-emerald-400/20 text-emerald-200 px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider">Beta</span>}
       </button>
     );
 
@@ -3445,7 +3505,7 @@ const App = () => {
         />
 
         {/* Drawer panel — fixed on mobile, static sidebar on desktop */}
-        <div className="fixed top-0 left-0 z-50 h-full w-72 max-w-[85vw] flex flex-col bg-gradient-to-b from-green-800 via-emerald-800 to-green-900 shadow-2xl">
+        <div className="fixed top-0 left-0 z-50 h-full w-72 max-w-[85vw] flex flex-col bg-gradient-to-b from-emerald-800 via-emerald-800 to-emerald-900 shadow-2xl">
 
           {/* Header */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
@@ -3617,7 +3677,7 @@ const App = () => {
 
           {/* Scroll hint — hides when scrolled to bottom */}
           <div data-scroll-hint className="lg:hidden pointer-events-none px-3 py-1 flex justify-center border-t border-white/5 bg-gradient-to-t from-emerald-900 to-transparent transition-opacity duration-300">
-            <span className="text-[10px] text-white/40 flex items-center gap-1">
+            <span className="text-xs text-white/70 flex items-center gap-1">
               <svg className="w-3 h-3 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7"/></svg>
               desliza para ver más
               <svg className="w-3 h-3 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7"/></svg>
@@ -3642,6 +3702,7 @@ const App = () => {
 
           {/* Logout */}
           <div className="px-3 pb-5 pt-2 border-t border-white/10">
+            <ThemePicker />
             {/* Push notification toggle */}
             {pushSupported && pushPermission !== 'denied' && (
               <button
@@ -4179,7 +4240,7 @@ const App = () => {
                       setSelectedDivision(null);
                       setSelectedPlayer(null);
                     }}
-                    className="text-amber-600 hover:text-amber-800 font-semibold text-sm mb-0.5 flex items-center gap-1"
+                    className="text-emerald-700 hover:text-emerald-900 font-semibold text-sm mb-0.5 flex items-center gap-1"
                   >
                     ← Volver al menú principal
                   </button>
@@ -4232,8 +4293,8 @@ const App = () => {
                   onClick={() => setHallOfFameViewMode(opt.key)}
                   className={`px-4 sm:px-5 py-2 rounded-xl text-sm font-semibold transition ${
                     hallOfFameViewMode === opt.key
-                      ? 'bg-amber-500 text-white shadow'
-                      : 'text-slate-600 hover:bg-amber-50'
+                      ? 'bg-emerald-600 text-white shadow'
+                      : 'text-slate-600 hover:bg-emerald-50'
                   }`}
                 >
                   {opt.label}
@@ -4260,7 +4321,7 @@ const App = () => {
                 </span>
               )}
               <svg
-                className={`w-5 h-5 text-slate-400 ml-auto transition-transform ${hallOfFameFiltersOpen ? 'rotate-180' : ''}`}
+                className={`w-5 h-5 text-slate-500 ml-auto transition-transform ${hallOfFameFiltersOpen ? 'rotate-180' : ''}`}
                 viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
               >
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
@@ -4272,7 +4333,7 @@ const App = () => {
               <div className="px-4 pb-4 space-y-4 border-t border-amber-100 pt-4">
                 {/* Liga */}
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 w-full sm:w-24">Liga</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 w-full sm:w-24">Liga</span>
                   {([
                     { key: 'all', label: 'Todas' },
                     { key: 'ppc', label: 'PPC (Hombres)' },
@@ -4284,7 +4345,7 @@ const App = () => {
                       onClick={() => setHallOfFameLeagueFilter(opt.key)}
                       className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
                         hallOfFameLeagueFilter === opt.key
-                          ? (opt.key === 'wppc' ? 'bg-rose-500 text-white border-rose-500' : opt.key === 'ppc' ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-800 text-white border-slate-800')
+                          ? (opt.key === 'wppc' ? 'bg-rose-600 text-white border-rose-600' : opt.key === 'ppc' ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-800 text-white border-slate-800')
                           : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
                       }`}
                     >
@@ -4296,10 +4357,10 @@ const App = () => {
                 {/* Ediciones */}
                 <div>
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Ediciones</span>
-                    <button type="button" onClick={selectAllHofTournaments} className="text-[11px] font-semibold text-amber-700 hover:text-amber-900">Todas</button>
+                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Ediciones</span>
+                    <button type="button" onClick={selectAllHofTournaments} className="text-xs font-semibold text-amber-700 hover:text-amber-900">Todas</button>
                     <span className="text-slate-300">·</span>
-                    <button type="button" onClick={() => setHallOfFameTournamentIds(new Set())} className="text-[11px] font-semibold text-slate-500 hover:text-slate-700">Ninguna</button>
+                    <button type="button" onClick={() => setHallOfFameTournamentIds(new Set())} className="text-xs font-semibold text-slate-500 hover:text-slate-700">Ninguna</button>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {hallOfFameTournamentOptions.map(t => {
@@ -4313,7 +4374,7 @@ const App = () => {
                             active ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-600 border-slate-200 hover:border-amber-300'
                           }`}
                         >
-                          {active && <span className="text-[10px]">✓</span>}
+                          {active && <span className="text-xs">✓</span>}
                           {t.name}
                         </button>
                       );
@@ -4324,10 +4385,10 @@ const App = () => {
                 {/* Divisiones */}
                 <div>
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Divisiones</span>
-                    <button type="button" onClick={selectAllHofDivisions} className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900">Todas</button>
+                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Divisiones</span>
+                    <button type="button" onClick={selectAllHofDivisions} className="text-xs font-semibold text-emerald-700 hover:text-emerald-900">Todas</button>
                     <span className="text-slate-300">·</span>
-                    <button type="button" onClick={() => setHallOfFameDivisionKeys(new Set())} className="text-[11px] font-semibold text-slate-500 hover:text-slate-700">Ninguna</button>
+                    <button type="button" onClick={() => setHallOfFameDivisionKeys(new Set())} className="text-xs font-semibold text-slate-500 hover:text-slate-700">Ninguna</button>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {hallOfFameDivisionOptions.map(d => {
@@ -4341,7 +4402,7 @@ const App = () => {
                             active ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-300'
                           }`}
                         >
-                          {active && <span className="text-[10px]">✓</span>}
+                          {active && <span className="text-xs">✓</span>}
                           {d.label}
                         </button>
                       );
@@ -4390,13 +4451,13 @@ const App = () => {
                     )}
                     <h2 className="text-lg sm:text-xl font-bold text-slate-800">{group.title}</h2>
                     {'league' in group && (group as any).league && (group as any).league !== 'special' && (
-                      <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                         (group as any).league === 'wppc' ? 'bg-rose-100 text-rose-700' : 'bg-blue-100 text-blue-700'
                       }`}>
                         {hofLeagueLabel((group as any).league)}
                       </span>
                     )}
-                    <span className="ml-auto text-xs font-medium text-slate-400">
+                    <span className="ml-auto text-xs font-medium text-slate-600">
                       {group.entries.length} {group.entries.length === 1 ? 'campeón' : 'campeones'}
                     </span>
                   </div>
@@ -4423,8 +4484,8 @@ const App = () => {
                                 onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
                               />
                               {entry.league !== 'special' && (
-                                <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${
-                                  entry.league === 'wppc' ? 'bg-rose-100 text-rose-600' : 'bg-blue-100 text-blue-600'
+                                <span className={`px-1.5 py-0.5 rounded text-xs font-bold leading-none ${
+                                  entry.league === 'wppc' ? 'bg-rose-100 text-rose-700' : 'bg-blue-100 text-blue-700'
                                 }`}>
                                   {hofLeagueLabel(entry.league)}
                                 </span>
@@ -4445,7 +4506,7 @@ const App = () => {
                             <h4 className="text-sm font-bold text-slate-900 leading-tight line-clamp-2">
                               {uiName(entry.winnerName)}
                             </h4>
-                            <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-2">{subtitle}</p>
+                            <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">{subtitle}</p>
                           </div>
                         </div>
                       );
@@ -4600,7 +4661,7 @@ const App = () => {
                     return canJoin ? (
                       <button
                         onClick={() => joinPendingMatch(m)}
-                        className="flex-1 bg-green-600 text-white py-1.5 rounded-lg hover:bg-green-700"
+                        className="flex-1 bg-emerald-600 text-white py-1.5 rounded-lg hover:bg-emerald-700"
                       >
                         Unirme
                       </button>
@@ -5805,7 +5866,7 @@ const App = () => {
   if (loading) {
     return (
       // Contenedor principal que centra todo en la pantalla
-      <div className="min-h-screen bg-gradient-to-br from-green-500 via-emerald-600 to-lime-700 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900 flex items-center justify-center p-4">
         
         {/* Contenedor interno:
           - Se quita el fondo blanco ('bg-white') y la sombra para hacerlo transparente.
@@ -5833,13 +5894,13 @@ const App = () => {
   // Error state
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-500 via-emerald-600 to-lime-700 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900 flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
           <h2 className="text-2xl font-bold text-red-600 mb-4">Error</h2>
           <p className="text-gray-600 mb-6">{error}</p>
           <button 
             onClick={() => { setError(null); if (session?.user) loadInitialData(session.user.id); }}
-            className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition duration-200"
+            className="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 transition duration-200"
           >
             Try Again
           </button>
@@ -5851,7 +5912,7 @@ const App = () => {
   // Monitor accessible without login
   if (showMonitor) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-500 via-emerald-600 to-lime-700">
+      <div className="min-h-screen bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900">
         <header className="bg-white shadow-lg sticky top-0 z-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
             <div className="flex items-center justify-between">
@@ -5873,13 +5934,13 @@ const App = () => {
                   <button
                     type="button"
                     onClick={() => { setShowMonitor(false); setShowMonitorTips(false); }}
-                    className="text-green-600 hover:text-green-800 font-semibold text-sm mb-0.5 flex items-center gap-1"
+                    className="text-emerald-700 hover:text-emerald-900 font-semibold text-sm mb-0.5 flex items-center gap-1"
                   >
                     ← Volver
                   </button>
                   <div className="flex items-center gap-2">
                     <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">Buscador Cancha 2.0</h1>
-                    <span className="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Beta</span>
+                    <span className="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Beta</span>
                   </div>
                 </div>
               </div>
@@ -5917,7 +5978,7 @@ const App = () => {
 
   if (loginView) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-500 via-emerald-600 to-lime-700 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900 flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold text-gray-800 mb-2">Pinta Post Championship</h1>
@@ -5945,7 +6006,7 @@ const App = () => {
               {/* Divider */}
               <div className="relative mb-5">
                 <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-200" /></div>
-                <div className="relative flex justify-center text-xs"><span className="bg-white px-3 text-gray-400">o con email</span></div>
+                <div className="relative flex justify-center text-xs"><span className="bg-white px-3 text-gray-500">o con email</span></div>
               </div>
 
               {/* Tabs */}
@@ -5984,7 +6045,7 @@ const App = () => {
                         type="email"
                         value={newUser.email}
                         onChange={(e) => setNewUser({...newUser, email: e.target.value})}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                         required
                       />
                     </div>
@@ -5994,13 +6055,13 @@ const App = () => {
                         type="password"
                         value={newUser.password}
                         onChange={(e) => setNewUser({...newUser, password: e.target.value})}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                         required
                       />
                     </div>
                     <button
                       type="submit"
-                      className="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition duration-200"
+                      className="w-full bg-emerald-600 text-white py-3 rounded-lg font-semibold hover:bg-emerald-700 transition duration-200"
                     >
                       Entrar
                     </button>
@@ -6028,7 +6089,7 @@ const App = () => {
                   >
                     {guestLoading ? 'Entrando…' : 'Entrar como invitado'}
                   </button>
-                  <p className="text-center text-xs text-gray-400 mt-2">
+                  <p className="text-center text-xs text-gray-500 mt-2">
                     Explora la web en modo solo lectura, sin necesidad de cuenta.
                   </p>
                 </div>
@@ -6044,7 +6105,7 @@ const App = () => {
                         type="text"
                         value={newUser.name}
                         onChange={(e) => setNewUser({...newUser, name: e.target.value})}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                         required
                       />
                     </div>
@@ -6054,13 +6115,13 @@ const App = () => {
                         type="email"
                         value={newUser.email}
                         onChange={(e) => setNewUser({...newUser, email: e.target.value})}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                         required
                       />
                     </div>
                     <button
                       type="submit"
-                      className="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition duration-200"
+                      className="w-full bg-emerald-600 text-white py-3 rounded-lg font-semibold hover:bg-emerald-700 transition duration-200"
                     >
                       Continuar
                     </button>
@@ -6084,13 +6145,13 @@ const App = () => {
                           className="mx-auto h-24 w-24 rounded-full object-cover"
                         />
                       ) : (
-                        <svg className="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                        <svg className="mx-auto h-12 w-12 text-gray-500" stroke="currentColor" fill="none" viewBox="0 0 48 48">
                           <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4 4v8m-12 4h.02" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                         </svg>
                       )}
 
                       <div className="mt-4">
-                        <label className="cursor-pointer bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition duration-200">
+                        <label className="cursor-pointer bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 transition duration-200">
                           Subir Foto
                           <input
                             type="file"
@@ -6114,7 +6175,7 @@ const App = () => {
                             type="checkbox"
                             checked={newUser.locations.includes(location)}
                             onChange={() => toggleLocation(location)}
-                            className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                            className="w-4 h-4 text-emerald-600 border-gray-300 rounded focus:ring-emerald-500"
                           />
                           <span className="ml-2 text-sm text-gray-700">{location}</span>
                         </label>
@@ -6146,7 +6207,7 @@ const App = () => {
                                       type="checkbox"
                                       checked={newUser.availability[day]?.includes(slot) || false}
                                       onChange={() => toggleAvailability(day, slot)}
-                                      className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                                      className="w-4 h-4 text-emerald-600 border-gray-300 rounded focus:ring-emerald-500"
                                     />
                                   </td>
                                 ))}
@@ -6171,7 +6232,7 @@ const App = () => {
                     </button>
                     <button
                       type="submit"
-                      className="flex-1 bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition duration-200"
+                      className="flex-1 bg-emerald-600 text-white py-3 rounded-lg font-semibold hover:bg-emerald-700 transition duration-200"
                     >
                       Continue
                     </button>
@@ -6192,7 +6253,7 @@ const App = () => {
                         setPickedTournamentId(e.target.value);
                         setPickedDivisionId(''); // reset división al cambiar torneo
                       }}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                       required
                     >
                       <option value="">Seleccionar Torneo</option>
@@ -6211,7 +6272,7 @@ const App = () => {
                     <select
                       value={pickedDivisionId}
                       onChange={(e) => setPickedDivisionId(e.target.value)}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                       required
                       disabled={!pickedTournamentId}
                     >
@@ -6237,7 +6298,7 @@ const App = () => {
                         type="password"
                         value={newUser.password}
                         onChange={(e) => setNewUser({...newUser, password: e.target.value})}
-                        className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                        className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent ${
                           newUser.password && newUser.password.length < 6
                             ? 'border-red-400 bg-red-50'
                             : 'border-gray-300'
@@ -6257,7 +6318,7 @@ const App = () => {
                         type="password"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
-                        className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
+                        className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent ${
                           confirmPassword && confirmPassword !== newUser.password
                             ? 'border-red-400 bg-red-50'
                             : 'border-gray-300'
@@ -6279,7 +6340,7 @@ const App = () => {
                           type="checkbox"
                           checked={hasCommitted}
                           onChange={(e) => setHasCommitted(e.target.checked)}
-                          className="focus:ring-green-500 h-4 w-4 text-green-600 border-gray-300 rounded"
+                          className="focus:ring-emerald-500 h-4 w-4 text-emerald-600 border-gray-300 rounded"
                       />
                       </div>
                       <div className="ml-3 text-sm">
@@ -6302,7 +6363,7 @@ const App = () => {
                       {hasCommitted && (
                       <button
                           type="submit"
-                          className="flex-1 bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition duration-200"
+                          className="flex-1 bg-emerald-600 text-white py-3 rounded-lg font-semibold hover:bg-emerald-700 transition duration-200"
                       >
                           Completar Registro
                       </button>
@@ -6340,7 +6401,7 @@ const App = () => {
                   <p className="text-sm text-gray-500">No image selected</p>
                 )}
                 <div className="mt-4">
-                  <label className="cursor-pointer bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+                  <label className="cursor-pointer bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 transition">
                     Upload Photo
                     <input
                       type="file"
@@ -6360,7 +6421,7 @@ const App = () => {
                 type="text"
                 value={editUser.name}
                 onChange={(e) => setEditUser(prev => ({ ...prev, name: e.target.value }))}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                 required
               />
 
@@ -6368,7 +6429,7 @@ const App = () => {
               <input
                 value={editUser.nickname}
                 onChange={e => setEditUser(v => ({ ...v, nickname: e.target.value }))}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-emerald-500"
                 placeholder="Ej: Pato, Nico, Koke..."
               />
             </div>
@@ -6380,7 +6441,7 @@ const App = () => {
                 type="email"
                 value={editUser.email ?? ''}
                 onChange={(e) => setEditUser(prev => ({ ...prev, email: e.target.value }))}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                 required
               />
             </div>
@@ -6396,7 +6457,7 @@ const App = () => {
                   setEditUser(prev => ({ ...prev, postal_code: v }));
                 }}
                 placeholder="SW1A 1AA"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
               />
               <p className="mt-1 text-xs text-gray-500">Opcional. Ayuda a encontrar canchas cerca tuyo.</p>
             </div>
@@ -6409,7 +6470,7 @@ const App = () => {
                 value={editUser.password}
                 onChange={(e) => setEditUser(prev => ({ ...prev, password: e.target.value }))}
                 placeholder="Deja en blanco para mantener la actual"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
               />
             </div>
 
@@ -6423,7 +6484,7 @@ const App = () => {
                       type="checkbox"
                       checked={editUser.locations.includes(location)}
                       onChange={() => handleEditToggleLocation(location)}
-                      className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                      className="w-4 h-4 text-emerald-600 border-gray-300 rounded focus:ring-emerald-500"
                     />
                     <span className="ml-2 text-sm text-gray-700">{location}</span>
                   </label>
@@ -6459,7 +6520,7 @@ const App = () => {
                               type="checkbox"
                               checked={editUser.availability[day]?.includes(slot) || false}
                               onChange={() => handleEditToggleAvailability(day, slot)}
-                              className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                              className="w-4 h-4 text-emerald-600 border-gray-300 rounded focus:ring-emerald-500"
                             />
                           </td>
                         ))}
@@ -6487,7 +6548,7 @@ const App = () => {
               </button>
               <button
                 type="submit"
-                className="flex-1 bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition disabled:opacity-60"
+                className="flex-1 bg-emerald-600 text-white py-3 rounded-lg font-semibold hover:bg-emerald-700 transition disabled:opacity-60"
                 disabled={savingProfile}
               >
                 {savingProfile ? 'Saving...' : 'Save Changes'}
@@ -6573,7 +6634,7 @@ const App = () => {
               </button>
               <button
                 onClick={handleSaveEditedSchedule}
-                className="px-5 py-2 rounded bg-green-600 text-white hover:bg-green-700"
+                className="px-5 py-2 rounded bg-emerald-600 text-white hover:bg-emerald-700"
               >
                 Guardar cambios
               </button>
@@ -6618,7 +6679,7 @@ const App = () => {
                       type="number"
                       value={set.score1}
                       onChange={(e) => updateEditedSetScore(index, 'score1', e.target.value)}
-                      className="w-full h-11 text-base px-3 border border-gray-300 rounded-lg text-center focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                      className="w-full h-11 text-base px-3 border border-gray-300 rounded-lg text-center focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                     />
                   </div>
                   <div>
@@ -6653,7 +6714,7 @@ const App = () => {
                 type="checkbox"
                 checked={editedMatchData.hadPint}
                 onChange={(e) => setEditedMatchData({ ...editedMatchData, hadPint: e.target.checked })}
-                className="size-5 rounded border-gray-300 text-green-600 focus:ring-green-500"
+                className="size-5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
               />
               <label htmlFor="editHadPint" className="ml-2 text-sm text-gray-700">
                 ¿Se tomaron una Pinta post?
@@ -6670,7 +6731,7 @@ const App = () => {
                   onChange={(e) =>
                     setEditedMatchData({ ...editedMatchData, pintsCount: e.target.value})
                   }
-                  className="w-24 h-11 text-base px-3 border border-gray-300 rounded-lg text-center ml-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="w-24 h-11 text-base px-3 border border-gray-300 rounded-lg text-center ml-2 focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                 />
               </div>
             )}
@@ -6696,7 +6757,7 @@ const App = () => {
             }}
             rows={3}
             placeholder="Ej: se definió en tiebreak del 2° set..."
-            className="mt-1 block w-full min-h-[96px] text-base rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            className="mt-1 block w-full min-h-[96px] text-base rounded-lg border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
           />
           <p className="text-xs text-gray-500 mt-1">
             {((editedMatchData.anecdote || '').trim().split(/\s+/).filter(Boolean).length)} / 50 palabras
@@ -6722,7 +6783,7 @@ const App = () => {
               </button>
               <button
                 onClick={handleSaveEditedMatch}
-                className="w-full sm:ml-auto sm:w-auto inline-flex justify-center items-center h-11 px-5 rounded-lg bg-green-600 text-white font-semibold hover:bg-green-700"
+                className="w-full sm:ml-auto sm:w-auto inline-flex justify-center items-center h-11 px-5 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700"
               >
                 Guardar cambios
               </button>
@@ -6735,7 +6796,7 @@ const App = () => {
 
   if (showBookingPanel && (isBookingAdmin || visibleBookingAccounts.length > 0)) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-500 via-emerald-600 to-lime-700">
+      <div className="min-h-screen bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900">
         <header className="bg-white shadow-lg sticky top-0 z-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
             <div className="flex items-center justify-between">
@@ -6764,7 +6825,7 @@ const App = () => {
                       setSelectedDivision(null);
                       setSelectedPlayer(null);
                     }}
-                    className="text-green-600 hover:text-green-800 font-semibold text-sm mb-0.5 flex items-center gap-1"
+                    className="text-emerald-700 hover:text-emerald-900 font-semibold text-sm mb-0.5 flex items-center gap-1"
                   >
                     ← Volver a torneos
                   </button>
@@ -6817,7 +6878,7 @@ const App = () => {
                 onClick={() => setBookingPanelTab('crear')}
                 className={`px-4 py-2.5 text-sm font-medium rounded-t-lg transition ${
                   bookingPanelTab === 'crear'
-                    ? 'bg-green-100 text-green-800 border-b-2 border-green-600'
+                    ? 'bg-emerald-100 text-emerald-800 border-b-2 border-emerald-600'
                     : 'text-gray-600 hover:text-gray-800 hover:bg-gray-50'
                 }`}
               >
@@ -6827,7 +6888,7 @@ const App = () => {
                 onClick={() => setBookingPanelTab('reservas')}
                 className={`px-4 py-2.5 text-sm font-medium rounded-t-lg transition ${
                   bookingPanelTab === 'reservas'
-                    ? 'bg-green-100 text-green-800 border-b-2 border-green-600'
+                    ? 'bg-emerald-100 text-emerald-800 border-b-2 border-emerald-600'
                     : 'text-gray-600 hover:text-gray-800 hover:bg-gray-50'
                 }`}
               >
@@ -6837,7 +6898,7 @@ const App = () => {
                 onClick={() => setBookingPanelTab('stats')}
                 className={`px-4 py-2.5 text-sm font-medium rounded-t-lg transition ${
                   bookingPanelTab === 'stats'
-                    ? 'bg-green-100 text-green-800 border-b-2 border-green-600'
+                    ? 'bg-emerald-100 text-emerald-800 border-b-2 border-emerald-600'
                     : 'text-gray-600 hover:text-gray-800 hover:bg-gray-50'
                 }`}
               >
@@ -6861,7 +6922,7 @@ const App = () => {
                     onClick={() => setReservasFilter('mine')}
                     className={`px-3 py-1.5 text-xs font-medium rounded-full transition ${
                       reservasFilter === 'mine'
-                        ? 'bg-green-600 text-white'
+                        ? 'bg-emerald-600 text-white'
                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                     }`}
                   >
@@ -6871,7 +6932,7 @@ const App = () => {
                     onClick={() => setReservasFilter('all')}
                     className={`px-3 py-1.5 text-xs font-medium rounded-full transition ${
                       reservasFilter === 'all'
-                        ? 'bg-green-600 text-white'
+                        ? 'bg-emerald-600 text-white'
                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                     }`}
                   >
@@ -6883,7 +6944,7 @@ const App = () => {
                       onClick={() => setReservasFilter(acc.id)}
                       className={`px-3 py-1.5 text-xs font-medium rounded-full transition ${
                         reservasFilter === acc.id
-                          ? 'bg-green-600 text-white'
+                          ? 'bg-emerald-600 text-white'
                           : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                       }`}
                     >
@@ -7021,7 +7082,7 @@ const App = () => {
                       Cuenta Better
                     </label>
                     <select
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                       value={newBooking.better_account_id || ''}  // UI en string
                       onChange={(e) => {
                         bookingAccountChosenManually.current = true;
@@ -7046,7 +7107,7 @@ const App = () => {
                       const label = selectedAcc?.label?.trim() || selectedAcc?.env_username_key?.trim() || '';
                       const creditInfo = accountCredits[label];
                       if (!creditInfo) return (
-                        <p className="mt-1.5 text-xs text-gray-400">Sin datos de créditos aún</p>
+                        <p className="mt-1.5 text-xs text-gray-500">Sin datos de créditos aún</p>
                       );
                       // Precio según venue seleccionado (en peniques).
                       // Indoor/Outdoor tienen precio fijo de socio (no están en la tabla de créditos).
@@ -7096,7 +7157,7 @@ const App = () => {
                         Sede
                       </label>
                       <select
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                         value={selectedBookingVenue.key}
                         onChange={(e) => handleBookingVenueChange(e.target.value as BookingVenueKey)}
                       >
@@ -7186,7 +7247,7 @@ const App = () => {
                         Bloque horario
                       </label>
                       <select
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                         value={newBooking.start_time}
                         onChange={(e) =>
                           setNewBooking((prev) => ({
@@ -7251,7 +7312,7 @@ const App = () => {
                         <>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <select
-                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                               value={newBooking.preferred_court_name_1}
                               onChange={(e) => setNewBooking({
                                 ...newBooking,
@@ -7265,7 +7326,7 @@ const App = () => {
                             </select>
 
                             <select
-                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                               value={newBooking.preferred_court_name_2}
                               onChange={(e) => setNewBooking({
                                 ...newBooking,
@@ -7340,7 +7401,7 @@ const App = () => {
                     <button
                       type="submit"
                       disabled={savingBooking}
-                      className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-60"
+                      className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 disabled:opacity-60"
                     >
                       {savingBooking ? 'Guardando…' : 'Crear reserva automática'}
                     </button>
@@ -7405,7 +7466,7 @@ const App = () => {
                                       </div>
                                     </details>
                                   ) : (
-                                    <span className="text-gray-400">—</span>
+                                    <span className="text-gray-500">—</span>
                                   )}
                                 </td>
                                 <td className="px-2 py-2 whitespace-nowrap text-center">
@@ -7738,7 +7799,7 @@ const App = () => {
     }
 
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-500 via-emerald-600 to-lime-700">
+      <div className="min-h-screen bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900">
         <header className="bg-white shadow-lg sticky top-0 z-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
             <div className="flex items-center justify-between">
@@ -7758,13 +7819,13 @@ const App = () => {
                   <button
                     type="button"
                     onClick={() => setShowMarcador(false)}
-                    className="text-green-600 hover:text-green-800 font-semibold text-sm mb-0.5 flex items-center gap-1"
+                    className="text-emerald-700 hover:text-emerald-900 font-semibold text-sm mb-0.5 flex items-center gap-1"
                   >
                     ← Volver
                   </button>
                   <div className="flex items-center gap-2">
                     <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">Marcador</h1>
-                    <span className="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Beta</span>
+                    <span className="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Beta</span>
                   </div>
                 </div>
               </div>
@@ -7799,12 +7860,12 @@ const App = () => {
                           href="https://twitch.tv/pintaposttv"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-purple-300 text-xs hover:underline"
+                          className="text-purple-200 text-xs hover:underline"
                           onClick={(e) => e.stopPropagation()}
                         >
                           Abrir en Twitch ↗
                         </a>
-                        <span className={`text-white/40 text-xs transition-transform ${showTwitch ? 'rotate-180' : ''}`}>▼</span>
+                        <span className={`text-white/70 text-xs transition-transform ${showTwitch ? 'rotate-180' : ''}`}>▼</span>
                       </div>
                     </button>
                     {showTwitch && (
@@ -7870,12 +7931,12 @@ const App = () => {
                         href="https://twitch.tv/pintaposttv"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-purple-300 text-xs hover:underline"
+                        className="text-purple-200 text-xs hover:underline"
                         onClick={(e) => e.stopPropagation()}
                       >
                         Abrir en Twitch ↗
                       </a>
-                      <span className={`text-white/40 text-xs transition-transform ${showTwitch ? 'rotate-180' : ''}`}>▼</span>
+                      <span className={`text-white/70 text-xs transition-transform ${showTwitch ? 'rotate-180' : ''}`}>▼</span>
                     </div>
                   </button>
                   {showTwitch && (
@@ -7898,7 +7959,7 @@ const App = () => {
                   >
                     <span className="text-white/60">📺</span>
                     <span className="text-sm font-medium text-white/70">Guía de Streaming (OBS/PRISM)</span>
-                    <span className="ml-auto text-white/30 text-xs">→</span>
+                    <span className="ml-auto text-white/70 text-xs">→</span>
                   </button>
                 )}
               </div>
@@ -7937,7 +7998,7 @@ const App = () => {
 
   if (showMap) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-500 via-emerald-600 to-lime-700">
+      <div className="min-h-screen bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900">
         <header className="bg-white shadow-lg sticky top-0 z-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
             <div className="flex items-center justify-between">
@@ -7957,7 +8018,7 @@ const App = () => {
                   <button
                     type="button"
                     onClick={() => setShowMap(false)}
-                    className="text-green-600 hover:text-green-800 font-semibold text-sm mb-0.5 flex items-center gap-1"
+                    className="text-emerald-700 hover:text-emerald-900 font-semibold text-sm mb-0.5 flex items-center gap-1"
                   >
                     ← Volver al menú principal
                   </button>
@@ -8000,7 +8061,7 @@ const App = () => {
 
   if (showHistoricTournaments) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-500 via-emerald-600 to-lime-700">
+      <div className="min-h-screen bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900">
         {/* ── Sticky header ── */}
         <header className="bg-white shadow-lg sticky top-0 z-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
@@ -8021,7 +8082,7 @@ const App = () => {
                   <button
                     type="button"
                     onClick={() => setShowHistoricTournaments(false)}
-                    className="text-green-600 hover:text-green-800 font-semibold text-sm mb-0.5 flex items-center gap-1"
+                    className="text-emerald-700 hover:text-emerald-900 font-semibold text-sm mb-0.5 flex items-center gap-1"
                   >
                     ← Volver al menú principal
                   </button>
@@ -8124,19 +8185,19 @@ const App = () => {
 
                       <div className="grid grid-cols-2 gap-3">
                         <div className="text-center p-3 bg-gray-50 rounded-lg">
-                          <div className="text-2xl font-bold text-blue-600">{participantCount}</div>
+                          <div className="text-2xl font-bold font-display text-emerald-700">{participantCount}</div>
                           <div className="text-sm text-gray-600">Jugadores</div>
                         </div>
                         <div className="text-center p-3 bg-gray-50 rounded-lg">
-                          <div className="text-2xl font-bold text-green-600">{tournamentMatches.length}</div>
+                          <div className="text-2xl font-bold font-display text-emerald-700">{tournamentMatches.length}</div>
                           <div className="text-sm text-gray-600">Partidos</div>
                         </div>
                         <div className="text-center p-3 bg-gray-50 rounded-lg">
-                          <div className="text-2xl font-bold text-purple-600">{totalPints}</div>
+                          <div className="text-2xl font-bold font-display text-emerald-700">{totalPints}</div>
                           <div className="text-sm text-gray-600">Pintas</div>
                         </div>
                         <div className="text-center p-3 bg-gray-50 rounded-lg">
-                          <div className="text-2xl font-bold text-orange-600">{allScheduled.length}</div>
+                          <div className="text-2xl font-bold font-display text-emerald-700">{allScheduled.length}</div>
                           <div className="text-sm text-gray-600">Próximos</div>
                         </div>
                       </div>
@@ -8154,7 +8215,7 @@ const App = () => {
 
   if (!selectedTournament) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-500 via-emerald-600 to-lime-700">
+      <div className="min-h-screen bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900">
         {/* 🎾 Banner de partidos en vivo */}
         <LiveMatchBanner currentProfile={currentUser} />
         <header className="bg-white shadow-lg sticky top-0 z-10">
@@ -8246,7 +8307,7 @@ const App = () => {
                 <button
                   type="button"
                   onClick={() => setPushBannerDismissed(true)}
-                  className="p-1 text-gray-400 hover:text-gray-600"
+                  className="p-1 text-gray-500 hover:text-gray-600"
                   aria-label="Cerrar"
                 >
                   ✕
@@ -8342,22 +8403,22 @@ const App = () => {
                     
                     <div className="grid grid-cols-2 gap-4 mb-4">
                       <div className="text-center p-3 bg-gray-50 rounded-lg">
-                        <div className="text-2xl font-bold text-blue-600">{participantCount}</div>
+                        <div className="text-2xl font-bold font-display text-emerald-700">{participantCount}</div>
                         <div className="text-sm text-gray-600">Jugadores</div>
                       </div>
                       <div className="text-center p-3 bg-gray-50 rounded-lg">
-                        <div className="text-2xl font-bold text-green-600">{tournamentMatches.length}</div>
+                        <div className="text-2xl font-bold font-display text-emerald-700">{tournamentMatches.length}</div>
                         <div className="text-sm text-gray-600">Partidos</div>
                       </div>
                     </div>
                     
                     <div className="grid grid-cols-2 gap-4 mb-4">
                       <div className="text-center p-3 bg-gray-50 rounded-lg">
-                        <div className="text-2xl font-bold text-purple-600">{totalPints}</div>
+                        <div className="text-2xl font-bold font-display text-emerald-700">{totalPints}</div>
                         <div className="text-sm text-gray-600">Total de Pintas</div>
                       </div>
                       <div className="text-center p-3 bg-gray-50 rounded-lg">
-                        <div className="text-2xl font-bold text-orange-600">{allScheduled.length}</div>
+                        <div className="text-2xl font-bold font-display text-emerald-700">{allScheduled.length}</div>
                         <div className="text-sm text-gray-600">Próximos Partidos</div>
                       </div>
                     </div>
@@ -8460,7 +8521,7 @@ const App = () => {
                   ) : (
                     <button onClick={handleLogout} className="flex-1 bg-gray-500 text-white py-3 rounded-lg font-semibold text-sm">Cerrar sesión</button>
                   )}
-                  <button onClick={handleJoinTournament} className="flex-1 bg-green-600 text-white py-3 rounded-lg font-semibold">Unirse</button>
+                  <button onClick={handleJoinTournament} className="flex-1 bg-emerald-600 text-white py-3 rounded-lg font-semibold">Unirse</button>
                 </div>
               </div>
             </div>
@@ -8491,7 +8552,7 @@ const App = () => {
                       href={socialEvents[0].rsvp_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center px-3 py-1.5 rounded bg-green-600 text-white text-sm hover:bg-green-700"
+                      className="inline-flex items-center px-3 py-1.5 rounded bg-emerald-600 text-white text-sm hover:bg-emerald-700"
                     >
                       Confirmar asistencia
                     </a>
@@ -8515,8 +8576,24 @@ const App = () => {
     const tournamentMatches = matches.filter(m => m.tournament_id === selectedTournament.id    );
 
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col">
+        <LiveMatchBanner currentProfile={currentUser} />
+        {renderAppHeader(
+          selectedTournament.name,
+          cameFromHistoric ? '← Volver a Torneos Históricos' : '← Volver a torneos',
+          () => {
+            if (cameFromHistoric) {
+              setSelectedTournament(null);
+              setShowHistoricTournaments(true);
+              setCameFromHistoric(false);
+            } else {
+              setSelectedTournament(null);
+            }
+          },
+        )}
+        {renderNavMenu()}
         <BracketView
+          hideBack
           tournament={selectedTournament}
           matches={tournamentMatches}
           profiles={profiles}
@@ -8541,7 +8618,7 @@ const App = () => {
         <div className="px-4 pb-6 flex justify-end">
           <button
             onClick={shareAllScheduledMatches}
-            className="inline-flex items-center gap-2 rounded-full bg-emerald-500 text-slate-900 text-xs sm:text-sm font-semibold px-3 sm:px-4 py-1.5 hover:bg-emerald-400 shadow-md"
+            className="inline-flex items-center gap-2 rounded-full bg-emerald-600 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-1.5 hover:bg-emerald-400 shadow-md"
           >
             {/* Icono estilo WhatsApp */}
             <svg
@@ -8723,7 +8800,7 @@ const App = () => {
     const placementStandings = buildPlacementStandings(placementMatchesForGroup, matchSets);
 
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-500 via-emerald-600 to-lime-700">
+      <div className="min-h-screen bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900">
         {/* 🎾 Banner de partidos en vivo */}
         <LiveMatchBanner currentProfile={currentUser} />
         <header className="bg-white shadow-lg sticky top-0 z-10">
@@ -8753,7 +8830,7 @@ const App = () => {
                         setSelectedTournament(null);
                       }
                     }}
-                    className="text-green-600 hover:text-green-800 font-semibold text-sm mb-0.5 flex items-center gap-1"
+                    className="text-emerald-700 hover:text-emerald-900 font-semibold text-sm mb-0.5 flex items-center gap-1"
                   >
                     {cameFromHistoric ? '← Volver a Torneos Históricos' : '← Volver a torneos'}
                   </button>
@@ -8873,25 +8950,25 @@ const App = () => {
                       <h3 className="text-2xl font-bold text-gray-800 mb-6">Resumen del Torneo</h3>
                       <div className="grid grid-cols-2 gap-6">
                         <div className="text-center p-4 bg-gray-50 rounded-lg">
-                          <div className="text-3xl font-bold text-blue-600">
+                          <div className="text-3xl font-bold font-display text-emerald-700">
                             {divisionsData.reduce((sum, d) => sum + d.players, 0)}
                           </div>
                           <div className="text-sm text-gray-600">Total Jugadores</div>
                         </div>
                         <div className="text-center p-4 bg-gray-50 rounded-lg">
-                          <div className="text-3xl font-bold text-green-600">
+                          <div className="text-3xl font-bold font-display text-emerald-700">
                             {divisionsData.reduce((sum, d) => sum + d.gamesPlayed, 0)}
                           </div>
                           <div className="text-sm text-gray-600">Partidos Jugados</div>
                         </div>
                         <div className="text-center p-4 bg-gray-50 rounded-lg">
-                          <div className="text-3xl font-bold text-purple-600">
+                          <div className="text-3xl font-bold font-display text-emerald-700">
                             {divisionsData.reduce((sum, d) => sum + d.totalPints, 0)}
                           </div>
                           <div className="text-sm text-gray-600">Total Pintas Consumidas</div>
                         </div>
                         <div className="text-center p-4 bg-gray-50 rounded-lg">
-                          <div className="text-3xl font-bold text-orange-600">{divisionsData.length}</div>
+                          <div className="text-3xl font-bold font-display text-emerald-700">{divisionsData.length}</div>
                           <div className="text-sm text-gray-600">Divisiones</div>
                         </div>
                       </div>
@@ -8933,26 +9010,26 @@ const App = () => {
                       >
                         <div className="p-6">
                           <h3 className="text-2xl font-bold text-gray-800 mb-4">{division.name}</h3>
-                          <p className="text-gray-600 mb-4">{getDivisionHighlights(division.name, selectedTournament.name)}</p>
+                          <p className="text-gray-600 mb-4 lg:min-h-[9rem] xl:min-h-[6rem]">{getDivisionHighlights(division.name, selectedTournament.name)}</p>
 
                           <div className="grid grid-cols-2 gap-4 mb-4">
                             <div className="text-center p-3 bg-gray-50 rounded-lg">
-                              <div className="text-2xl font-bold text-blue-600">{players}</div>
+                              <div className="text-2xl font-bold font-display text-emerald-700">{players}</div>
                               <div className="text-sm text-gray-600">Jugadores</div>
                             </div>
                             <div className="text-center p-3 bg-gray-50 rounded-lg">
-                              <div className="text-2xl font-bold text-green-600">{gamesPlayed}</div>
+                              <div className="text-2xl font-bold font-display text-emerald-700">{gamesPlayed}</div>
                               <div className="text-sm text-gray-600">Partidos</div>
                             </div>
                           </div>
 
                           <div className="grid grid-cols-2 gap-4 mb-4">
                             <div className="text-center p-3 bg-gray-50 rounded-lg">
-                              <div className="text-2xl font-bold text-purple-600">{totalPints}</div>
+                              <div className="text-2xl font-bold font-display text-emerald-700">{totalPints}</div>
                               <div className="text-sm text-gray-600">Total de Pintas</div>
                             </div>
                             <div className="text-center p-3 bg-gray-50 rounded-lg">
-                              <div className="text-2xl font-bold text-orange-600">
+                              <div className="text-2xl font-bold font-display text-emerald-700">
                                 {topPintsPlayer ? Number(topPintsPlayer.pints) : 0}
                               </div>
                               <div className="text-sm text-gray-600">Pintas Máximas</div>
@@ -9049,7 +9126,7 @@ const App = () => {
                                         <div className="flex flex-col leading-tight">
                                           <span className="text-sm">{uiName(stats.name)}</span>
 
-                                          <span className="text-[9px] text-gray-500 h-[14px] flex items-center">
+                                          <span className="text-xs text-gray-500 h-[14px] flex items-center">
                                             {stats.isRetired ? (
                                               <span className="bg-gray-200 text-gray-600 px-1 py-[1px] rounded">Ret</span>
                                             ) : (
@@ -9179,7 +9256,7 @@ const App = () => {
                         // Hide card if no players assigned yet
                         if (!homeId && !awayId) {
                           return (
-                            <div className="border border-dashed rounded-xl p-4 bg-gray-50 text-gray-400">
+                            <div className="border border-dashed rounded-xl p-4 bg-gray-50 text-gray-500">
                               <div className="text-xs font-semibold uppercase tracking-wider mb-1">{title}</div>
                               <div className="text-sm italic">Esperando semifinales</div>
                             </div>
@@ -9216,13 +9293,13 @@ const App = () => {
                             <div className="space-y-1">
                               <div className={rowClass(p1IsWinner)}>
                                 <div className={`text-sm truncate ${p1IsWinner ? 'font-bold' : 'font-medium'}`}>
-                                  {p1 ? uiName(p1.name) : <span className="italic text-slate-400">Por definir</span>}
+                                  {p1 ? uiName(p1.name) : <span className="italic text-slate-500">Por definir</span>}
                                 </div>
                               </div>
 
                               <div className={rowClass(p2IsWinner)}>
                                 <div className={`text-sm truncate ${p2IsWinner ? 'font-bold' : 'font-medium'}`}>
-                                  {p2 ? uiName(p2.name) : <span className="italic text-slate-400">Por definir</span>}
+                                  {p2 ? uiName(p2.name) : <span className="italic text-slate-500">Por definir</span>}
                                 </div>
                               </div>
                             </div>
@@ -9302,7 +9379,7 @@ const App = () => {
                                       {/* Jugadores */}
                                       <div className="flex items-center gap-1.5 flex-wrap mb-1.5">
                                         <span className="font-semibold text-gray-800 text-sm">{uiName(p1?.name)}</span>
-                                        <span className="text-gray-400 text-xs">vs</span>
+                                        <span className="text-gray-500 text-xs">vs</span>
                                         <span className="font-semibold text-gray-800 text-sm">{uiName(p2?.name)}</span>
                                       </div>
                                       {/* Resultado + fecha */}
@@ -9315,7 +9392,7 @@ const App = () => {
                                             {scoreLineForMatch(m)}
                                           </div>
                                         ) : (
-                                          <span className="text-[11px] text-gray-400">Pendiente</span>
+                                          <span className="text-xs text-gray-500">Pendiente</span>
                                         )}
                                       </div>
                                     </div>
@@ -9408,7 +9485,7 @@ const App = () => {
                                     {canEditResult && (
                                       <button
                                         onClick={() => openEditResult(match)}
-                                        className="text-green-600 hover:text-green-800 underline"
+                                        className="text-emerald-700 hover:text-emerald-900 underline"
                                       >
                                         {match.status === 'played' ? 'Editar Resultado' : 'Agregar Resultado'}
                                       </button>
@@ -9574,7 +9651,7 @@ const App = () => {
                 <button
                   type="button"
                   onClick={copyTableToClipboard}
-                  className="grid place-items-center w-11 h-11 rounded-xl bg-gray-600 text-white hover:bg-green-700 active:scale-[.98] transition"
+                  className="grid place-items-center w-11 h-11 rounded-xl bg-gray-600 text-white hover:bg-emerald-700 active:scale-[.98] transition"
                   aria-label="Copiar"
                   title="Copiar"
                 >
@@ -9584,7 +9661,7 @@ const App = () => {
                 <button
                   type="button"
                   onClick={shareAllScheduledMatches}
-                  className="grid place-items-center w-11 h-11 rounded-xl bg-green-600 text-white hover:bg-green-700 active:scale-[.98] transition"
+                  className="grid place-items-center w-11 h-11 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[.98] transition"
                   aria-label="Compartir por WhatsApp"
                   title="Compartir por WhatsApp"
                 >
@@ -9689,13 +9766,13 @@ const App = () => {
 
           {/* Find Tennis Courts */}
           {/* Instagram footer */}
-          <div className="mt-4 text-center text-sm text-gray-700">
+          <div className="mt-4 text-center text-sm text-emerald-50">
             <span className="mr-2">Para más información, visita:</span>
             <a
               href="https://instagram.com/pintapostchampionship"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 font-medium text-pink-600 hover:text-pink-700"
+              className="inline-flex items-center gap-2 font-medium text-white underline underline-offset-2 hover:text-emerald-100"
             >
               {/* icono simple cámara/instagram */}
               <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -9726,7 +9803,7 @@ const App = () => {
                       href={socialEvents[0].rsvp_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center px-3 py-1.5 rounded bg-green-600 text-white text-sm hover:bg-green-700"
+                      className="inline-flex items-center px-3 py-1.5 rounded bg-emerald-600 text-white text-sm hover:bg-emerald-700"
                     >
                       Confirmar asistencia
                     </a>
@@ -10082,7 +10159,7 @@ const App = () => {
       });
 
       return (
-        <div className="min-h-screen bg-gradient-to-br from-green-500 via-emerald-600 to-lime-700">
+        <div className="min-h-screen bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900">
           <header className="bg-white shadow-lg sticky top-0 z-10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
               <div className="flex items-center justify-between">
@@ -10104,7 +10181,7 @@ const App = () => {
                       onClick={() => {
                         setSelectedPlayer(null); 
                       }}
-                      className="text-green-600 hover:text-green-800 font-semibold text-sm mb-0.5 flex items-center gap-1"
+                      className="text-emerald-700 hover:text-emerald-900 font-semibold text-sm mb-0.5 flex items-center gap-1"
                     >
                       ← Volver a {selectedDivision.name}
                     </button>
@@ -10295,19 +10372,19 @@ const App = () => {
                   
                   <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
                     <div className="text-center p-4 bg-gray-50 rounded-lg">
-                      <div className="text-2xl font-bold text-blue-600">{playerStats.points}</div>
+                      <div className="text-2xl font-bold font-display text-emerald-700">{playerStats.points}</div>
                       <div className="text-sm text-gray-600">Puntos</div>
                     </div>
                     <div className="text-center p-4 bg-gray-50 rounded-lg">
-                      <div className="text-2xl font-bold text-green-600">{playerStats.wins + playerStats.losses}</div>
+                      <div className="text-2xl font-bold font-display text-emerald-700">{playerStats.wins + playerStats.losses}</div>
                       <div className="text-sm text-gray-600">Partidos Jugados</div>
                     </div>
                     <div className="text-center p-4 bg-gray-50 rounded-lg">
-                      <div className="text-2xl font-bold text-purple-600">{playerStats.pints}</div>
+                      <div className="text-2xl font-bold font-display text-emerald-700">{playerStats.pints}</div>
                       <div className="text-sm text-gray-600">Pintas</div>
                     </div>
                     <div className="text-center p-4 bg-gray-50 rounded-lg">
-                      <div className="text-2xl font-bold text-orange-600">{playerStats.sets_won}</div>
+                      <div className="text-2xl font-bold font-display text-emerald-700">{playerStats.sets_won}</div>
                       <div className="text-sm text-gray-600">Sets Ganados</div>
                     </div>
                     <div className="text-center p-4 bg-gray-50 rounded-lg">
@@ -10446,7 +10523,7 @@ const App = () => {
 
                                 <div className="mt-1 text-xs text-gray-500">
                                   {uiName(selectedPlayer.name)}
-                                  <span className={`ml-2 px-2 py-0.5 rounded-full text-[11px] ${selectedBadgeCls}`}>
+                                  <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${selectedBadgeCls}`}>
                                     {selectedIsHome ? 'Local' : 'Visita'}
                                   </span>
                                 </div>
@@ -10525,12 +10602,12 @@ const App = () => {
                                 </h4>
                                 <div className="mt-1 text-xs text-gray-500">
                                   {uiName(selectedPlayer.name)}
-                                  <span className={`ml-2 px-2 py-0.5 rounded-full text-[11px] ${selectedIsHome ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}`}>
+                                  <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${selectedIsHome ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}`}>
                                     {selectedIsHome ? 'Local' : 'Visita'}
                                   </span>
                                 </div>
                               </div>
-                              <span className="shrink-0 text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                              <span className="shrink-0 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
                                 {match.status === 'scheduled' ? 'Confirmado' : 'Pendiente'}
                               </span>
                             </div>
@@ -10611,7 +10688,7 @@ const App = () => {
 
                                 <div className="mt-1 text-xs text-gray-500">
                                   {uiName(selectedPlayer.name)}
-                                  <span className={`ml-2 px-2 py-0.5 rounded-full text-[11px] ${selectedBadgeCls}`}>
+                                  <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${selectedBadgeCls}`}>
                                     {selectedIsHome ? 'Local' : 'Visita'}
                                   </span>
                                 </div>
@@ -10637,7 +10714,7 @@ const App = () => {
 
                                 return (
                                   <button
-                                    className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition duration-200"
+                                    className="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 transition duration-200"
                                     onClick={() => {
                                       setInlineScheduleOpponent(isInlineScheduleOpen ? null : opponent.id);
                                       setInlineScheduleData({ date: '', time: '', location: '', location_details: '' });
@@ -10654,7 +10731,7 @@ const App = () => {
                               <div className="mt-4 pt-4 border-t border-gray-200">
                                 <div className="flex items-center gap-2 mb-3 text-sm text-gray-600">
                                   <span className="font-medium">{uiName(selectedPlayer.name)}</span>
-                                  <span className="text-gray-400">vs</span>
+                                  <span className="text-gray-500">vs</span>
                                   <span className="font-medium">{uiName(opponent.name)}</span>
                                 </div>
                                 <form
@@ -11333,7 +11410,7 @@ const App = () => {
 
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <div className="bg-gray-50 rounded-xl p-4 text-center">
-                          <div className="text-2xl font-bold text-blue-600">{playerStatsSummary.tournamentsPlayed}</div>
+                          <div className="text-2xl font-bold font-display text-emerald-700">{playerStatsSummary.tournamentsPlayed}</div>
                           <div className="text-sm text-gray-600">Torneos jugados</div>
                         </div>
 
@@ -11343,7 +11420,7 @@ const App = () => {
                         </div>
 
                         <div className="bg-gray-50 rounded-xl p-4 text-center">
-                          <div className="text-2xl font-bold text-green-600">{playerStatsSummary.matchesPlayed}</div>
+                          <div className="text-2xl font-bold font-display text-emerald-700">{playerStatsSummary.matchesPlayed}</div>
                           <div className="text-sm text-gray-600">Partidos jugados</div>
                         </div>
 
@@ -11368,7 +11445,7 @@ const App = () => {
                         </div>
 
                         <div className="bg-orange-50 rounded-xl p-4 text-center">
-                          <div className="text-2xl font-bold text-orange-600">{playerStatsSummary.setDiff}</div>
+                          <div className="text-2xl font-bold font-display text-emerald-700">{playerStatsSummary.setDiff}</div>
                           <div className="text-sm text-gray-600">Dif. sets</div>
                         </div>
 
@@ -11388,7 +11465,7 @@ const App = () => {
                       </div>
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <div className="bg-purple-50 rounded-xl p-4 text-center">
-                          <div className="text-2xl font-bold text-purple-600">{playerStatsSummary.totalPints}</div>
+                          <div className="text-2xl font-bold font-display text-emerald-700">{playerStatsSummary.totalPints}</div>
                           <div className="text-sm text-gray-600">Pintas totales</div>
                         </div>
 
@@ -11468,7 +11545,7 @@ const App = () => {
                                     {divName(m.division_id)} · {matchTypeLabel(m)}
                                   </p>
                                 </div>
-                                <span className="shrink-0 text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                                <span className="shrink-0 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
                                   {m.status === 'scheduled' ? 'Confirmado' : 'Pendiente'}
                                 </span>
                               </div>
@@ -11516,7 +11593,7 @@ const App = () => {
     }
 
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-500 via-emerald-600 to-lime-700">
+      <div className="min-h-screen bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900">
         <header className="bg-white shadow-lg sticky top-0 z-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
             <div className="flex items-center justify-between">
@@ -11543,7 +11620,7 @@ const App = () => {
                         setSelectedPlayer(null);
                       }
                     }}
-                    className="text-green-600 hover:text-green-800 font-semibold text-sm mb-0.5 flex items-center gap-1"
+                    className="text-emerald-700 hover:text-emerald-900 font-semibold text-sm mb-0.5 flex items-center gap-1"
                   >
                     {showMatchForms ? `← Volver a ${selectedDivision.name}` : `← Volver a ${selectedTournament.name}`}
                   </button>
@@ -11624,7 +11701,7 @@ const App = () => {
                         {tituloFechaEs(m.date)} · {m.time} · {profiles.find(p => p.id === m.created_by)?.name || 'Alguien'} · {m.location_details || locations.find(l => l.id === m.location_id)?.name || ''}
                       </span>
                       <div className="flex gap-2">
-                        <button onClick={() => joinPendingMatch(m)} className="px-2 py-1 bg-green-600 text-white rounded">
+                        <button onClick={() => joinPendingMatch(m)} className="px-2 py-1 bg-emerald-600 text-white rounded">
                           Unirme
                         </button>
                         <button onClick={() => sharePendingMatch(m)} className="px-2 py-1 bg-blue-600 text-white rounded">
@@ -11685,13 +11762,13 @@ const App = () => {
                     <table className="min-w-full table-fixed border-separate border-spacing-0">
                       <thead>
                         <tr>
-                          <th className="sticky left-0 z-20 bg-white px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-500 border-b border-r w-[130px]">
+                          <th className="sticky left-0 z-20 bg-white px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 border-b border-r w-[130px]">
                             Bloque
                           </th>
                           {days.map(day => (
                             <th
                               key={day}
-                              className="px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-500 border-b min-w-[150px]"
+                              className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 border-b min-w-[150px]"
                             >
                               {day}
                             </th>
@@ -11728,7 +11805,7 @@ const App = () => {
                                       {playersInSlot.map(player => (
                                         <span
                                           key={player.id}
-                                          className="inline-flex items-center rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 text-[11px] font-medium"
+                                          className="inline-flex items-center rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 text-xs font-medium"
                                         >
                                           {uiName(player.name)}
                                         </span>
@@ -11765,7 +11842,7 @@ const App = () => {
                             return (
                               <div key={`${day}-${block.key}`}>
                                 <div className="mb-1.5">
-                                  <span className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold ${block.tone}`}>
+                                  <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${block.tone}`}>
                                     {block.label}
                                   </span>
                                 </div>
@@ -11777,7 +11854,7 @@ const App = () => {
                                     {playersInSlot.map(player => (
                                       <span
                                         key={player.id}
-                                        className="inline-flex items-center rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 text-[11px] font-medium"
+                                        className="inline-flex items-center rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 text-xs font-medium"
                                       >
                                         {uiName(player.name)}
                                       </span>
@@ -11813,7 +11890,7 @@ const App = () => {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Partidos Pendientes:</span>
-                    <span className="font-bold text-yellow-600">{pendingMatches.length}</span>
+                    <span className="font-bold text-yellow-700">{pendingMatches.length}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Partidos Confirmados:</span>
@@ -12001,7 +12078,7 @@ const App = () => {
                                 <div className="flex flex-col items-center gap-1">
                                   <PaymentStatusIcon status={paymentMap.get(stats.profile_id)} />
                                   {paymentMap.get(stats.profile_id) === 'pendiente' && (currentUser?.id === stats.profile_id || currentUser?.role === 'admin') && (
-                                    <span className="text-[9px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full font-semibold whitespace-nowrap cursor-pointer hover:bg-green-200 transition">
+                                    <span className="text-xs bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full font-semibold whitespace-nowrap cursor-pointer hover:bg-green-200 transition">
                                       Confirmar
                                     </span>
                                   )}
@@ -12010,9 +12087,9 @@ const App = () => {
                               <td className="px-6 py-4 whitespace-nowrap font-bold text-gray-900">
                                 <div className="flex items-center">
                                   <span className={`flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
-                                    index === 0 ? 'bg-yellow-400 text-yellow-800' :
+                                    index === 0 ? 'bg-yellow-400 text-yellow-900' :
                                     index === 1 ? 'bg-gray-300 text-gray-800' :
-                                    index === 2 ? 'bg-orange-300 text-orange-800' :
+                                    index === 2 ? 'bg-orange-300 text-orange-900' :
                                     'bg-gray-100 text-gray-800'
                                   }`}>
                                     {index + 1}
@@ -12034,7 +12111,7 @@ const App = () => {
                                         {uiName(player.name)}
                                       </div>
                                       {stats.isRetired && (
-                                        <span className="text-[10px] bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded">
+                                        <span className="text-xs bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded">
                                           Retirado
                                         </span>
                                       )}
@@ -12176,7 +12253,7 @@ const App = () => {
                     <select
                       value={newMatch.player1}
                       onChange={(e) => setNewMatch({...newMatch, player1: e.target.value, player2: ''})}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                       required
                     >
                       <option value="">Seleccionar Jugador</option>
@@ -12191,7 +12268,7 @@ const App = () => {
                     {(crossDivisionMode && isCalibrationTournament) || friendlyMode ? (
                       <div className="relative">
                         <div className="relative">
-                          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                             <circle cx="11" cy="11" r="8"/><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35"/>
                           </svg>
                           <input
@@ -12203,7 +12280,7 @@ const App = () => {
                           />
                           {crossDivisionSearch && (
                             <button type="button" onClick={() => setCrossDivisionSearch('')}
-                              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-600">
                               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                             </button>
                           )}
@@ -12228,7 +12305,7 @@ const App = () => {
                                 {divName && <p className="text-xs text-purple-600">{divName}</p>}
                               </div>
                               <button type="button" onClick={() => setNewMatch(prev => ({ ...prev, player2: '' }))}
-                                className="text-gray-400 hover:text-red-500 shrink-0">
+                                className="text-gray-500 hover:text-red-500 shrink-0">
                                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                               </button>
                             </div>
@@ -12269,7 +12346,7 @@ const App = () => {
                                   </button>
                                 );
                               }) : (
-                                <p className="text-gray-400 text-sm px-3 py-3">Sin resultados</p>
+                                <p className="text-gray-500 text-sm px-3 py-3">Sin resultados</p>
                               )}
                             </div>
                           );
@@ -12279,7 +12356,7 @@ const App = () => {
                       <select
                         value={newMatch.player2}
                         onChange={(e) => setNewMatch({...newMatch, player2: e.target.value})}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                         required
                         disabled={!newMatch.player1}
                       >
@@ -12328,7 +12405,7 @@ const App = () => {
                       <button
                         type="button"
                         onClick={addSet}
-                        className="bg-green-600 text-white px-3 py-1 rounded text-sm hover:bg-green-700"
+                        className="bg-emerald-600 text-white px-3 py-1 rounded text-sm hover:bg-emerald-700"
                       >
                         Agregar Set
                       </button>
@@ -12347,7 +12424,7 @@ const App = () => {
                         min="0"
                         required={index === 0}
                       />
-                      <span className="text-gray-400">-</span>
+                      <span className="text-gray-500">-</span>
                       <input
                         type="number"
                         value={set.score2}
@@ -12379,7 +12456,7 @@ const App = () => {
                       id="hadPint"
                       checked={newMatch.hadPint}
                       onChange={(e) => setNewMatch({...newMatch, hadPint: e.target.checked})}
-                      className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                      className="w-4 h-4 text-emerald-600 border-gray-300 rounded focus:ring-emerald-500"
                     />
                     <label htmlFor="hadPint" className="ml-2 text-sm text-gray-700">
                       Se tomaron una Pinta post?
@@ -12427,7 +12504,7 @@ const App = () => {
                   }}
                   rows={3}
                   placeholder="Ej: se definió en tiebreak del 2° set..."
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
+                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-emerald-500"
                 />
                 <p className="text-xs text-gray-500 mt-1">
                   {((editedMatchData.anecdote || '').trim().split(/\s+/).filter(Boolean).length)} / 50 palabras
@@ -12435,7 +12512,7 @@ const App = () => {
                 
                 <button
                   type="submit"
-                  className="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition duration-200"
+                  className="w-full bg-emerald-600 text-white py-3 rounded-lg font-semibold hover:bg-emerald-700 transition duration-200"
                 >
                   Agregar Resultado del Partido
                 </button>
@@ -12499,7 +12576,7 @@ const App = () => {
                   <select
                     value={newMatch.player1}
                     onChange={(e) => setNewMatch({ ...newMatch, player1: e.target.value, player2: '' })}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                     required
                   >
                     <option value="">Seleccionar jugador</option>
@@ -12515,7 +12592,7 @@ const App = () => {
                   {(crossDivisionMode && isCalibrationTournament) || friendlyMode ? (
                     <div className="relative">
                       <div className="relative">
-                        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                           <circle cx="11" cy="11" r="8"/><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35"/>
                         </svg>
                         <input
@@ -12529,7 +12606,7 @@ const App = () => {
                           <button
                             type="button"
                             onClick={() => setCrossDivisionSearch('')}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-600"
                           >
                             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -12574,7 +12651,7 @@ const App = () => {
                             <button
                               type="button"
                               onClick={() => setNewMatch(prev => ({ ...prev, player2: '' }))}
-                              className="text-gray-400 hover:text-red-500 shrink-0"
+                              className="text-gray-500 hover:text-red-500 shrink-0"
                             >
                               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -12642,7 +12719,7 @@ const App = () => {
                                 </button>
                               );
                             }) : (
-                              <p className="text-gray-400 text-sm px-3 py-3">Sin resultados para "{crossDivisionSearch.trim()}"</p>
+                              <p className="text-gray-500 text-sm px-3 py-3">Sin resultados para "{crossDivisionSearch.trim()}"</p>
                             )}
                           </div>
                         );
@@ -12652,7 +12729,7 @@ const App = () => {
                     <select
                       value={newMatch.player2 ?? PENDING_ID}
                       onChange={(e) => setNewMatch({ ...newMatch, player2: e.target.value })}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                       disabled={!newMatch.player1}
                     >
                       <option value={PENDING_ID}>— Rival pendiente (publicar aviso) —</option>
@@ -12668,7 +12745,7 @@ const App = () => {
                   <select
                     value={newMatch.location}
                     onChange={(e) => setNewMatch({ ...newMatch, location: e.target.value })}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                   >
                     <option value="">(Opcional) Zona</option>
                     {locations.map(loc => (
@@ -12695,7 +12772,7 @@ const App = () => {
                       lang="es-CL"
                       value={newMatch.date}
                       onChange={(e) => setNewMatch({...newMatch, date: e.target.value})}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                       required
                     />
                   </div>
@@ -12717,7 +12794,7 @@ const App = () => {
                 
                 <button
                   type="submit"
-                  className="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition duration-200"
+                  className="w-full bg-emerald-600 text-white py-3 rounded-lg font-semibold hover:bg-emerald-700 transition duration-200"
                 >
                   Programar
                 </button>
@@ -12763,7 +12840,7 @@ const App = () => {
                       {currentUser?.id !== match.home_player_id && (
                         <button 
                           type="button"
-                          className="mt-2 w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition duration-200 text-sm"
+                          className="mt-2 w-full bg-emerald-600 text-white py-2 rounded-lg hover:bg-emerald-700 transition duration-200 text-sm"
                           onClick={async () => {
                             if (!currentUser?.id) {
                               alert('Debes iniciar sesión.');
@@ -12845,7 +12922,7 @@ const App = () => {
                 <button
                   type="button"
                   onClick={copyTableToClipboard}
-                  className="grid place-items-center w-11 h-11 rounded-xl bg-gray-600 text-white hover:bg-green-700 active:scale-[.98] transition"
+                  className="grid place-items-center w-11 h-11 rounded-xl bg-gray-600 text-white hover:bg-emerald-700 active:scale-[.98] transition"
                   aria-label="Copiar"
                   title="Copiar"
                 >
@@ -12855,7 +12932,7 @@ const App = () => {
                 <button
                   type="button"
                   onClick={shareAllScheduledMatches}
-                  className="grid place-items-center w-11 h-11 rounded-xl bg-green-600 text-white hover:bg-green-700 active:scale-[.98] transition"
+                  className="grid place-items-center w-11 h-11 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[.98] transition"
                   aria-label="Compartir por WhatsApp"
                   title="Compartir por WhatsApp"
                 >

@@ -104,7 +104,7 @@ export function PaymentModal({
           <button
             onClick={onConfirm}
             disabled={isSubmitting}
-            className="flex-1 px-4 py-2.5 rounded-xl bg-green-600 text-white text-sm font-medium hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {isSubmitting ? 'Registrando...' : 'Sí, pagué'}
           </button>

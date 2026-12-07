@@ -229,7 +229,7 @@ function SessionCard({
         <span className="truncate max-w-[60%]">
           📍 {session.venue_name}
           {session.venue_postcode && (
-            <span className="text-gray-400 ml-1">{session.venue_postcode}</span>
+            <span className="text-gray-500 ml-1">{session.venue_postcode}</span>
           )}
         </span>
         <span className="font-semibold text-gray-900 shrink-0">

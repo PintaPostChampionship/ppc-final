@@ -35,7 +35,7 @@ export function StreamingGuide({ onBack }: StreamingGuideProps) {
               Copiar
             </button>
           </div>
-          <p className="text-[11px] text-gray-400 mt-2">
+          <p className="text-xs text-gray-500 mt-2">
             El overlay detecta automáticamente el partido en vivo con prioridad y muestra el tema seleccionado.
           </p>
         </div>

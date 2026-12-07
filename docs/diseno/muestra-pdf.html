@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPC · Muestra de diseño (Inicio y Torneo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--font:'Inter',system-ui,sans-serif;--head:'Chakra Petch','Inter',sans-serif;--r:14px}
+/* Actual: réplica aproximada de hoy */
+[data-t="actual"]{--page:linear-gradient(135deg,#22c55e,#059669 50%,#4d7c0f);--card:#fff;--line:#e5e7eb;--tx:#1f2937;--mut:#4b5563;--brand:#059669;--brand-ink:#fff;--acc:#f59e0b;--hdr:#fff;--hdr-tx:#374151;--glow:transparent;--dk:#000;--head:'Inter',system-ui,sans-serif}
+/* Estilos nuevos: cabecera oscura, contenido claro. Cambian solo estas variables */
+[data-t="court"]{--page:#eef3ef;--card:#fff;--line:#d6e0d8;--tx:#10231b;--mut:#5b7468;--brand:#146c54;--brand-ink:#fff;--acc:#d7f25a;--acc-ink:#10210f;--hdr:#0e1f1a;--hdr-tx:#eaf3ee;--dk:#0e1f1a;--dk2:#163029;--dkmut:#8fb0a3;--glow:rgba(20,108,84,.09);--ring:#d7f25a}
+[data-t="azul"]{--page:#eef2fa;--card:#fff;--line:#d5deef;--tx:#0e1a33;--mut:#5a6a8a;--brand:#1d4ed8;--brand-ink:#fff;--acc:#ffd873;--acc-ink:#2a1f00;--hdr:#0b1730;--hdr-tx:#eaf0ff;--dk:#0b1730;--dk2:#13244a;--dkmut:#93a8d6;--glow:rgba(29,78,216,.09);--ring:#ffd873}
+[data-t="cafe"]{--page:#f7f1eb;--card:#fff;--line:#e8dbd0;--tx:#2a170f;--mut:#80645a;--brand:#a8451f;--brand-ink:#fff;--acc:#f4c9a8;--acc-ink:#3a1a0b;--hdr:#17110e;--hdr-tx:#f6ece6;--dk:#17110e;--dk2:#241b16;--dkmut:#c4a89a;--glow:rgba(168,69,31,.09);--ring:#f4c9a8}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--font);background:#0a0f0d;color:#ddd;min-height:100vh}
+.bar{position:sticky;top:0;z-index:50;background:#0a0f0d;border-bottom:1px solid #222;padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar b{font-size:13px;color:#aaa;margin-right:6px}
+.bar button{font:600 13px var(--font);padding:7px 14px;border-radius:999px;border:1px solid #333;background:#151b18;color:#ccc;cursor:pointer;display:flex;align-items:center;gap:7px}
+.bar button i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.bar button[aria-pressed=true]{background:#fff;color:#111;border-color:#fff}
+.note{font-size:12px;color:#7d8b84;padding:10px 16px;max-width:900px}
+.stage{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;padding:16px 12px 40px}
+.col{width:390px;max-width:100%}
+.col>h3{font:600 12px var(--font);color:#8a978f;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.app{width:100%;height:860px;overflow:auto;background:var(--page);color:var(--tx);border-radius:26px;border:1px solid #222;box-shadow:0 30px 80px rgba(0,0,0,.5);font-size:14px;position:relative}
+/* header */
+.hdr{position:sticky;top:0;z-index:5;background:var(--hdr);color:var(--hdr-tx);display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)}
+[data-t="actual"] .hdr{box-shadow:0 10px 15px rgba(0,0,0,.1);border:0}
+.hdr .l{display:flex;align-items:center;gap:10px}
+.hdr img.lg{height:40px}
+.hdr img.av{width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}
+.hdr svg{width:24px;height:24px}
+.hdr .t{font:700 17px var(--head);line-height:1.1}
+.hdr .back{font:600 12px var(--font);color:var(--ring,#16a34a)}
+/* hero */
+.hero{position:relative;min-height:330px;padding:16px 16px 20px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.hero .ph{position:absolute;inset:0;background:url('../../public/fotos-anteriores/PPC5-Foto6.jpeg') center 62%/cover;-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent);mask-image:linear-gradient(to bottom,#000 70%,transparent)}
+.hero .ph:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.65),rgba(0,0,0,.3),rgba(0,0,0,.4))}
+[data-t]:not([data-t="actual"]) .hero .ph:after{background:linear-gradient(to bottom,color-mix(in srgb,var(--dk) 82%,transparent),color-mix(in srgb,var(--dk) 35%,transparent) 55%,color-mix(in srgb,var(--dk) 50%,transparent))}
+.hero>*{position:relative}
+.push{background:rgba(255,255,255,.92);color:#374151;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:12.5px}
+.push button{border:0;border-radius:8px;padding:7px 12px;font:600 12px var(--font);background:#059669;color:#fff;white-space:nowrap}
+[data-t]:not([data-t="actual"]) .push{background:color-mix(in srgb,var(--dk) 78%,transparent);color:var(--hdr-tx);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px)}
+[data-t]:not([data-t="actual"]) .push button{background:var(--acc);color:var(--acc-ink)}
+.hero h2{font:700 28px/1.08 var(--head);color:#fff;text-align:center;text-shadow:0 2px 12px rgba(0,0,0,.6);margin:18px 0 8px}
+.hero p{text-align:center;color:#fff;font-weight:500;font-size:14px;text-shadow:0 1px 2px rgba(0,0,0,.85)}
+/* tarjetas */
+.list{padding:14px;display:grid;gap:14px}
+.tc,.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;position:relative}
+[data-t="actual"] .tc,[data-t="actual"] .box{border:0;border-radius:12px;box-shadow:0 10px 15px rgba(0,0,0,.15)}
+[data-t]:not([data-t="actual"]) .tc,[data-t]:not([data-t="actual"]) .box{box-shadow:0 1px 2px rgba(16,35,27,.06)}
+.tc .top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.tc .top img{width:56px;height:56px;object-fit:contain}
+.tc .top img.round{border-radius:50%}
+.tc h4{font:700 20px/1.1 var(--head);flex:1}
+.go{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--glow);color:var(--brand)}
+[data-t="actual"] .go{display:none}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{text-align:center;padding:10px 6px;border-radius:10px;background:var(--glow);border:1px solid var(--line)}
+[data-t="actual"] .st{background:#f9fafb;border:0;border-radius:8px}
+.st b{display:block;font:700 22px var(--head);color:var(--brand)}
+.st span{font-size:12px;color:var(--mut)}
+[data-t="actual"] .st:nth-child(1) b{color:#2563eb}[data-t="actual"] .st:nth-child(2) b{color:#16a34a}
+[data-t="actual"] .st:nth-child(3) b{color:#9333ea}[data-t="actual"] .st:nth-child(4) b{color:#ea580c}
+/* vista torneo */
+.pad{padding:14px;display:grid;gap:14px}
+.seg{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+[data-t="actual"] .seg{border:0;border-radius:12px;box-shadow:0 10px 15px rgba(0,0,0,.15);padding:10px}
+.seg span{flex:1;text-align:center;padding:8px 4px;border-radius:10px;font:600 13px var(--font);color:var(--mut)}
+[data-t="actual"] .seg span{border:1px solid #d1d5db;color:#374151;border-radius:8px;flex:0 0 auto;padding:8px 16px}
+.seg span.on{background:var(--brand);color:var(--brand-ink)}
+[data-t="actual"] .seg span.on{background:#059669;border-color:#059669;color:#fff}
+.h3{font:700 18px var(--head);margin-bottom:12px}
+[data-t="actual"] .h3{font-size:22px;color:#1f2937}
+.stats4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lead{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.lead:first-of-type{border-top:0}
+.lead .d{display:flex;align-items:center;gap:8px;font-weight:600}
+.lead .d i{width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block}
+[data-t="actual"] .lead{border:1px solid #e5e7eb;border-radius:8px;padding:10px;margin-bottom:8px}
+[data-t="actual"] .lead .d i{display:none}
+.lead small{color:var(--mut)}
+.dc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+[data-t="actual"] .dc{border:0;border-radius:12px;box-shadow:0 10px 15px rgba(0,0,0,.15)}
+[data-t]:not([data-t="actual"]) .dc{box-shadow:0 1px 2px rgba(16,35,27,.06)}
+.dc .hd{display:flex;align-items:center;gap:12px;padding:14px 16px;position:relative}
+[data-t]:not([data-t="actual"]) .dc .hd{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 14%,transparent),transparent 70%);border-bottom:1px solid var(--line)}
+.dc .hd:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+[data-t="actual"] .dc .hd:before{display:none}
+.dc .hd img{width:46px;height:46px;object-fit:contain}
+[data-t="actual"] .dc .hd img{display:none}
+.dc .hd h4{font:700 20px var(--head);flex:1}
+[data-t="actual"] .dc .hd h4{font-size:22px}
+.dc .hd small{display:block;font:500 12px var(--font);color:var(--mut)}
+.dc .bd{padding:14px 16px;display:grid;gap:12px}
+.prog .row{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:5px}
+.prog .row b{color:var(--tx)}
+.bar2{height:8px;border-radius:99px;background:var(--glow);overflow:hidden;border:1px solid var(--line)}
+[data-t="actual"] .bar2{background:#f3f4f6;border:0;height:8px}
+.bar2 i{display:block;height:100%;background:var(--brand);border-radius:99px}
+[data-t="actual"] .bar2 i{background:#10b981}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.who div{border-radius:10px;padding:9px 10px;border:1px solid var(--line);background:var(--glow)}
+.who div small{display:block;font:600 10px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.who div b{font:600 13px var(--font)}
+.who div.wide{grid-column:1/-1}
+[data-t="actual"] .who{display:block}
+[data-t="actual"] .who div{border:0;margin-bottom:12px;padding:12px;border-radius:8px}
+[data-t="actual"] .who div small{font:400 14px var(--font);letter-spacing:0;text-transform:none}
+[data-t="actual"] .who .c{background:#ecfdf5;color:#065f46}[data-t="actual"] .who .l{background:#fefce8;color:#854d0e}[data-t="actual"] .who .p{background:#eff6ff;color:#1e40af}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font:600 10px var(--font);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);padding:0 6px 8px;text-align:center}
+th:first-child{text-align:left}
+td{padding:8px 6px;border-top:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums}
+td:first-child{text-align:left;font-weight:600}
+td b{font:700 13px var(--head);color:var(--brand)}
+[data-t="actual"] td b{color:inherit}
+.dc.mini .hd{border:0}
+.dc.mini .bd{padding-top:0}
+.legend{max-width:940px;margin:0 auto;padding:0 16px 50px;color:#8a978f;font-size:13px;line-height:1.65;display:grid;gap:8px}
+.legend b{color:#d7f25a}
+
+.bar,.note,.legend{display:none!important}
+html,body{margin:0;background:#0a0f0d;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{width:900px;padding:18px 18px 22px;background:#0a0f0d;break-after:page;overflow:hidden}
+.pg h1{font:700 22px 'Chakra Petch','Inter',sans-serif;color:#fff;margin:0 0 4px}
+.pg .sub{font:500 13px 'Inter',sans-serif;color:#8a978f;margin:0 0 14px}
+.pg .stage{padding:0;gap:20px;justify-content:flex-start;align-items:flex-start}
+.pg .col{width:420px}
+.pg .app{height:auto!important;overflow:visible!important;box-shadow:none}
+.pg .hdr{position:static!important}
+@page{size:900px 1500px;margin:0}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Estilo:</b>
+  <button data-set="actual" aria-pressed="true"><i style="background:#059669"></i>Actual</button>
+  <button data-set="court" aria-pressed="false"><i style="background:#146c54"></i>Verde (Court)</button>
+  <button data-set="azul" aria-pressed="false"><i style="background:#1d4ed8"></i>Azul (Hard court)</button>
+  <button data-set="cafe" aria-pressed="false"><i style="background:#a8451f"></i>Café (Clay)</button>
+</div>
+<p class="note">Inicio y vista de un torneo (PPC Edición 6, división Oro), con tus fotos, logos y cifras de hoy. Los nombres de jugadores son de ejemplo. «Actual» es una réplica aproximada para comparar. Los tres estilos nuevos son la versión «intermedia»: cabecera oscura y contenido claro.</p>
+
+<div class="stage">
+  <div class="col">
+    <h3>Inicio</h3>
+    <div class="app" data-t="actual">
+      <div class="hdr">
+        <div class="l">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <img class="lg" src="../../public/ppc-logo.png" alt="PPC">
+        </div>
+        <img class="av" src="../../public/default-avatar.png" alt="">
+      </div>
+      <section class="hero">
+        <div class="ph"></div>
+        <div class="push"><span style="font-size:20px">🔔</span><span style="flex:1">Recibe alertas cuando te agendan un partido o cargan un resultado.</span><button>Activar</button></div>
+        <div>
+          <h2>Bienvenidos a la Pinta Post Championship</h2>
+          <p>Selecciona un torneo para ver divisiones y detalles de jugadores</p>
+        </div>
+      </section>
+      <div class="list">
+        <div class="tc">
+          <div class="top"><img src="../../public/ppc-logo.png" alt=""><h4>PPC Edición 6</h4><span class="go">›</span></div>
+          <div class="stats"><div class="st"><b>64</b><span>Jugadores</span></div><div class="st"><b>132</b><span>Partidos</span></div><div class="st"><b>336</b><span>Total de Pintas</span></div><div class="st"><b>15</b><span>Próximos Partidos</span></div></div>
+        </div>
+        <div class="tc">
+          <div class="top"><img class="wlogo" src="../../public/wppc-logo-transparente.png" alt=""><h4>WPPC Edición 3</h4><span class="go">›</span></div>
+          <div class="stats"><div class="st"><b>20</b><span>Jugadoras</span></div><div class="st"><b>28</b><span>Partidos</span></div><div class="st"><b>48</b><span>Total de Pintas</span></div><div class="st"><b>3</b><span>Próximos Partidos</span></div></div>
+        </div>
+        <div class="tc">
+          <div class="top"><img src="../../public/ppc-forest-logo.png" alt=""><h4>Forest Cup Edición 1</h4><span class="go">›</span></div>
+          <div class="stats"><div class="st"><b>16</b><span>Jugadores</span></div><div class="st"><b>8</b><span>Partidos</span></div><div class="st"><b>0</b><span>Total de Pintas</span></div><div class="st"><b>8</b><span>Próximos Partidos</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <h3>Torneo (al entrar a PPC Edición 6)</h3>
+    <div class="app" data-t="actual">
+      <div class="hdr">
+        <div class="l">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <img class="lg" src="../../public/ppc-logo.png" alt="PPC">
+          <div><div class="back">← Volver a torneos</div><div class="t">PPC Edición 6</div></div>
+        </div>
+        <img class="av" src="../../public/default-avatar.png" alt="">
+      </div>
+      <div class="pad">
+        <div class="seg"><span class="on">Overview</span><span>Playoffs</span></div>
+
+        <div class="box">
+          <div class="h3">Resumen del Torneo</div>
+          <div class="stats4">
+            <div class="st"><b>64</b><span>Total Jugadores</span></div>
+            <div class="st"><b>137</b><span>Partidos Jugados</span></div>
+            <div class="st"><b>336</b><span>Pintas Consumidas</span></div>
+            <div class="st"><b>6</b><span>Divisiones</span></div>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="h3">Líderes por División</div>
+          <div class="lead" style="--c:#22c55e"><span class="d"><i></i>Diamante <small>(66 🍺)</small></span><small>Jugador A.</small></div>
+          <div class="lead" style="--c:#f59e0b"><span class="d"><i></i>Oro <small>(24 🍺)</small></span><small>Jugador C.</small></div>
+          <div class="lead" style="--c:#9ca3af"><span class="d"><i></i>Plata <small>(96 🍺)</small></span><small>Jugador E.</small></div>
+          <div class="lead" style="--c:#b45309"><span class="d"><i></i>Bronce <small>(60 🍺)</small></span><small>Jugador F.</small></div>
+        </div>
+
+        <div class="dc" style="--c:#f59e0b">
+          <div class="hd"><img src="../../public/ppc-oro.png" alt=""><h4>Oro<small>11 jugadores</small></h4><span class="go">›</span></div>
+          <div class="bd">
+            <div class="stats">
+              <div class="st"><b>11</b><span>Jugadores</span></div>
+              <div class="st"><b>12</b><span>Partidos</span></div>
+              <div class="st"><b>24</b><span>Total de Pintas</span></div>
+              <div class="st"><b>6</b><span>Pintas Máximas</span></div>
+            </div>
+            <div class="prog"><div class="row"><span>Avance de partidos</span><b>12/55 · 22%</b></div><div class="bar2"><i style="width:22%"></i></div></div>
+            <div class="who">
+              <div class="c"><small>Capitán</small><b>Jugador G.</b></div>
+              <div class="l"><small>Líder actual</small><b>Jugador C. · 9 pts</b></div>
+              <div class="p wide"><small>Más pintas</small><b>Jugador H. · 6 pintas</b></div>
+            </div>
+            <table>
+              <tr><th>Jugador</th><th>GP</th><th>GS</th><th>GN</th><th>%Av</th></tr>
+              <tr><td>Jugador C.</td><td>3</td><td>2</td><td>5</td><td><b>30%</b></td></tr>
+              <tr><td>Jugador I.</td><td>3</td><td>1</td><td>6</td><td><b>30%</b></td></tr>
+              <tr><td>Jugador H.</td><td>2</td><td>2</td><td>6</td><td><b>20%</b></td></tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="dc mini" style="--c:#22c55e">
+          <div class="hd"><img src="../../public/ppc-diamante.png" alt=""><h4>Diamante<small>8 jugadores · 12/28 partidos</small></h4><span class="go">›</span></div>
+          <div class="bd"><div class="prog"><div class="bar2"><i style="width:43%"></i></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <p><b>Qué cambia en el torneo:</b> hoy la tarjeta de división mezcla 4 cajas de estadísticas con 4 colores distintos (azul, verde, morado, naranja), 3 recuadros de colores (capitán, líder, más pintas) y una tabla. Aquí: un solo color de acento para los números, la insignia de la división como cabecera con su color de la base de datos, y los tres datos de personas agrupados. La tabla y la tarjeta son más compactas.</p>
+  <p><b>Los 3 colores de RacketScore:</b> Verde es Court (#146c54, acento lima), Azul es Hard court (#1d4ed8, acento dorado) y Café es Clay (#a8451f). El acento del café (durazno) lo elegí yo, porque no encontré uno definido en RacketScore. El verde y el azul sí usan los suyos.</p>
+  <p><b>Qué se queda igual en todos:</b> la foto de portada, los logos y los colores de cada división (Oro ámbar, Diamante verde, Plata gris…), porque vienen de la base de datos.</p>
+  <p>Tipografía: Inter para texto y Chakra Petch (angulosa) para títulos y números. «Actual» usa fuente del sistema.</p>
+</div>
+
+
+<script>
+const themes=[['actual','Estilo actual (referencia)','Réplica aproximada de cómo se ve hoy.'],['court','Verde (Court)','Verde #146c54, acento lima. Cabecera oscura y contenido claro.'],['azul','Azul (Hard court)','Azul #1d4ed8, acento dorado. Cabecera oscura y contenido claro.'],['cafe','Café (Clay)','Café #a8451f, acento durazno. Cabecera oscura y contenido claro.']];
+const stage=document.querySelector('.stage');const tpl=stage.innerHTML;stage.remove();
+themes.forEach(([t,n,d])=>{const p=document.createElement('section');p.className='pg';p.innerHTML=`<h1>PPC · ${n}</h1><p class="sub">${d} Inicio y vista de torneo (datos de ejemplo).</p><div class="stage">${tpl}</div>`;p.querySelectorAll('.app').forEach(a=>a.dataset.t=t);p.querySelectorAll('.wlogo').forEach(i=>i.classList.toggle('round',t!=='actual'));p.querySelectorAll('.col>h3').forEach(h=>h.style.display='none');document.body.appendChild(p)});
+window.addEventListener('load',()=>setTimeout(()=>{document.title='H='+[...document.querySelectorAll('.pg')].map(p=>p.scrollHeight).join(',')},1500));
+</script>
+<script>
+function setT(t){
+  document.querySelectorAll('.app').forEach(a=>a.dataset.t=t);
+  document.querySelectorAll('.wlogo').forEach(i=>i.classList.toggle('round',t!=='actual'));
+  document.querySelectorAll('[data-set]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.set===t));
+}
+
+</script>
+</body>
+</html>

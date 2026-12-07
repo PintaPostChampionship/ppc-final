@@ -53,7 +53,7 @@ export function HistorySection({ tournaments, divisions, profiles }: {
                 </span>
               </button>
               {isOpen && (
-                <pre className="mt-2 max-h-64 overflow-auto rounded bg-gray-50 p-2 text-[11px] text-gray-700">
+                <pre className="mt-2 max-h-64 overflow-auto rounded bg-gray-50 p-2 text-xs text-gray-700">
                   {JSON.stringify({ antes: row.before, despues: row.after }, null, 2)}
                 </pre>
               )}

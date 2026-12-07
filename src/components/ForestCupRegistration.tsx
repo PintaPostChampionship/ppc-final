@@ -132,12 +132,12 @@ export function ForestCupRegistration({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-emerald-50 via-white to-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-emerald-700 via-emerald-800 to-emerald-900">
       {/* Header */}
       <div className="max-w-3xl mx-auto px-4 pt-6 pb-4">
         <button
           onClick={onBack}
-          className="mb-4 inline-flex items-center gap-1.5 text-sm text-emerald-700 hover:text-emerald-900 font-medium transition"
+          className="mb-4 inline-flex items-center gap-1.5 text-sm text-white/90 hover:text-white font-medium transition"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -164,7 +164,7 @@ export function ForestCupRegistration({
               <span>📅</span>
               <span>Cierre de inscripciones: {CLOSE_DATE_LABEL}</span>
             </div>
-            <p className="text-gray-400 text-xs mt-3">
+            <p className="text-gray-500 text-xs mt-3">
               Torneo abierto para hombres y mujeres · 16 cupos
             </p>
           </div>
@@ -274,7 +274,7 @@ export function ForestCupRegistration({
 
           {/* Progress bar */}
           <div className="mb-6">
-            <div className="flex justify-between text-[11px] text-gray-400 mb-1">
+            <div className="flex justify-between text-xs text-gray-500 mb-1">
               <span>{mainList.length} / {MAX_PLAYERS}</span>
               <span>{mainList.length >= MAX_PLAYERS ? 'Cupos llenos' : `${MAX_PLAYERS - mainList.length} restantes`}</span>
             </div>
@@ -359,10 +359,10 @@ export function ForestCupRegistration({
           <>
             {/* Main list */}
             <div className="mb-8">
-              <h2 className="text-base font-bold text-gray-900 mb-1">
+              <h2 className="text-base font-bold text-white mb-1">
                 Inscritos ({mainList.length}/{MAX_PLAYERS})
               </h2>
-              <p className="text-xs text-gray-500 mb-3">
+              <p className="text-xs text-emerald-100 mb-3">
                 Ordenados por orden de inscripción. Los primeros {MAX_PLAYERS} tienen cupo confirmado.
               </p>
 
@@ -377,7 +377,7 @@ export function ForestCupRegistration({
                       key={p.id}
                       className="flex items-center gap-3 rounded-xl bg-white border border-gray-100 shadow-sm px-4 py-3"
                     >
-                      <span className="text-xs font-bold text-gray-400 w-5 text-right">{i + 1}</span>
+                      <span className="text-xs font-bold text-gray-500 w-5 text-right">{i + 1}</span>
                       <img
                         src={p.avatar_url || '/default-avatar.png'}
                         alt=""
