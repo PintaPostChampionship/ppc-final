@@ -23,7 +23,7 @@ import { getPlayerStatsSummaryAll, getLeagueRegistrationsForPlayer, getLastLeagu
 import { toTitleCase, uiName, capitaliseFirst, divisionLogoSrc, divisionColors, divisionIcon, tournamentLogoSrc, hofLeagueFromTournamentName, hofLeagueLabel, hofDivisionKey, hofDivisionLabel, hofYearFromTournament } from './lib/displayUtils';
 import { dataURItoBlob, dataURLtoFile, resizeImage, avatarSrc, hasExplicitAvatar } from './lib/imageUtils';
 import { compressAvailability, decompressAvailability, savePending, loadPending, clearPending, migrateLocalToSession, PENDING_KEY } from './lib/onboardingUtils';
-import { BUSCAR_CLASES_ALLOWED_ID, DASHBOARD_ALLOWED_IDS, PHOTOS_BASE_PATH, highlightPhotos, BOOKING_VENUES, HIDDEN_TOURNAMENT_IDS, HOME_HERO_PHOTO } from './lib/constants';
+import { BUSCAR_CLASES_ALLOWED_ID, DASHBOARD_ALLOWED_IDS, PHOTOS_BASE_PATH, highlightPhotos, BOOKING_VENUES, HIDDEN_TOURNAMENT_IDS, HOME_HERO_PHOTO, SHOW_SEEKING_OPPONENT_PANEL } from './lib/constants';
 import { PlayerShowcaseCard } from './components/PlayerShowcaseCard';
 import { BracketView, advanceWinner } from './components/BracketView';
 import { NavPlayerSearch } from './components/NavPlayerSearch';
@@ -31,6 +31,9 @@ import { NavTournamentsSection } from './components/NavTournamentsSection';
 import { PhotoCarousel3D } from './components/PhotoCarousel3D';
 import { GoatRegistration } from './components/GoatRegistration';
 import { ForestCupRegistration } from './components/ForestCupRegistration';
+import { ProfileNudgeBanner } from './components/ProfileNudgeBanner';
+import { matchProgress, matchesPerOpponent } from './lib/divisionProgress';
+import { divisionProfileSummary } from './lib/profileCompletion';
 import { isRegistrationOpen, isClosedError } from './lib/organizerUtils';
 import { StreamingGuide } from './components/StreamingGuide';
 import FinalsPreview from './components/FinalsPreview';
@@ -67,6 +70,7 @@ const App = () => {
   const [selectedDivision, setSelectedDivision] = useState<Division | null>(null);
   const [selectedPlayer, setSelectedPlayer] = useState<Profile | null>(null);
   const [playerCards, setPlayerCards] = useState<PlayerCard[]>([]);
+  const pendingProfileTabRef = useRef<'ficha' | null>(null);
   const [playerProfileTab, setPlayerProfileTab] = useState<'overview' | 'ficha' | 'stats'>('overview');
   const [matchHistoryFilter, setMatchHistoryFilter] = useState<'official' | 'friendly'>('official');
   const [editingPlayerCard, setEditingPlayerCard] = useState<boolean>(false);
@@ -2259,7 +2263,8 @@ const App = () => {
   }, [selectedDivision, selectedTournament]);
 
   useEffect(() => {
-    setPlayerProfileTab('overview');
+    setPlayerProfileTab(pendingProfileTabRef.current ?? 'overview');
+    pendingProfileTabRef.current = null;
     setEditingPlayerCard(false);
     setPlayerCardSaveMessage('');
     window.scrollTo({ top: 0, behavior: 'smooth' }); //cambiar a window.scrollTo(0, 0); para quitar animación
@@ -3347,6 +3352,14 @@ const App = () => {
     setEditingPlayerCard(false);
     setPlayerCardSaveMessage('');
     window.scrollTo(0, 0);
+  };
+
+  // Abre mi perfil directamente en la pestaña "Ficha Personal"
+  const goToMyFicha = () => {
+    // Al cambiar de jugador, un efecto vuelve a "Overview"; la marca hace que abra en "Ficha".
+    if (selectedPlayer?.id !== currentUser?.id) pendingProfileTabRef.current = 'ficha';
+    goToMyPlayerProfile();
+    setPlayerProfileTab('ficha');
   };
 
   // Navigate to the current user's active division (latest tournament)
@@ -8211,7 +8224,7 @@ const App = () => {
             <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/30 to-black/40" />
           </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-6 sm:pb-10 min-h-[660px] sm:min-h-[580px] lg:min-h-[640px] flex flex-col justify-between">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-4 sm:pb-8 min-h-[420px] sm:min-h-[400px] lg:min-h-[400px] flex flex-col justify-between">
           <div>
         {/* Push notification opt-in banner */}
         {currentUser && pushSupported && pushPermission === 'default' && !pushSubscribed && !pushBannerDismissed && (
@@ -8256,12 +8269,35 @@ const App = () => {
             </p>
           </div>
           </div>
+          {/* Pista para celular: invita a bajar a los torneos */}
+          <button
+            type="button"
+            onClick={() => document.getElementById('torneos')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            className="sm:hidden self-center mt-2 flex flex-col items-center text-white text-sm font-medium [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]"
+          >
+            Desliza para ver los torneos
+            <svg className="w-6 h-6 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
         </div>
         </section>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8 sm:pt-8">
+            {/* Aviso para completar / actualizar la ficha (solo jugadores con torneo activo) */}
+        {currentUser && currentUser.role !== 'guest' && registrations.some(r =>
+          r.profile_id === currentUser.id &&
+          r.status !== 'retired' &&
+          tournaments.find(t => t.id === r.tournament_id)?.status === 'active'
+        ) && (
+          <ProfileNudgeBanner
+            userId={currentUser.id}
+            card={playerCards.find(pc => pc.profile_id === currentUser.id) ?? null}
+            onGo={goToMyFicha}
+          />
+        )}
             {/* Tournament Selection */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            <div id="torneos" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8 scroll-mt-20">
             {visibleTournaments.map(tournament => {
               // Get tournament registrations
               const tournamentRegistrations = registrations.filter(r => r.tournament_id === tournament.id && r.status !== 'retired');
@@ -8632,6 +8668,7 @@ const App = () => {
 
       return {
         division,
+        profiles: divisionProfileSummary(activePlayers.map(p => p.id), playerCards),
         players: players.length,
         expectedMatches,
         progressPercent,
@@ -8888,7 +8925,7 @@ const App = () => {
 
                   {/* Division Cards */}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-                    {divisionsData.map(({ division, players, gamesPlayed, expectedMatches, progressPercent, totalPints, leader, topPintsPlayer }) => (
+                    {divisionsData.map(({ division, players, gamesPlayed, expectedMatches, progressPercent, profiles: divProfileStats, totalPints, leader, topPintsPlayer }) => (
                       <div
                         key={division.id}
                         className="bg-white rounded-xl shadow-lg overflow-hidden cursor-pointer hover:shadow-xl transition duration-300"
@@ -8937,6 +8974,21 @@ const App = () => {
                               />
                             </div>
                           </div>
+
+                          {/* Fichas de jugador completas (desde el 50% de los campos) */}
+                          {divProfileStats.total > 0 && (
+                            <div className="mb-4">
+                              <div className="flex items-center justify-between text-xs text-gray-600 mb-1" title="Cuenta como completa desde el 50% de los campos">
+                                <span>Fichas completas</span>
+                                <span className="font-semibold text-gray-800">
+                                  {divProfileStats.complete}/{divProfileStats.total} · {divProfileStats.percent}%
+                                </span>
+                              </div>
+                              <div className="h-2 rounded-full bg-gray-100 overflow-hidden" role="progressbar" aria-valuenow={divProfileStats.percent} aria-valuemin={0} aria-valuemax={100} aria-label="Fichas completas">
+                                <div className="h-full rounded-full bg-blue-500 transition-all duration-500" style={{ width: `${divProfileStats.percent}%` }} />
+                              </div>
+                            </div>
+                          )}
 
                           {(() => {
                             const captain = division.captain_profile_id
@@ -9892,6 +9944,21 @@ const App = () => {
       (max, r) => (max == null || r.pints > max.pints ? r : max),
       null as null | typeof rosterRows[number]
     );
+    // Avance de partidos y estado de las fichas de los jugadores activos de la división
+    const divProgress = isCalibrationTournament
+      ? null
+      : matchProgress(
+          activePlayers.length,
+          playedMatchesThisDivision.length,
+          matchesPerOpponent(selectedTournament.id, selectedDivision.name)
+        );
+    const divProfiles = divisionProfileSummary(activePlayers.map(p => p.id), playerCards);
+    // El detalle por jugador lo ven administradores, organizadores y el capitán de la división
+    const canSeeProfileStatus =
+      currentUser?.role === 'admin' ||
+      isOrganizer ||
+      (!!currentUser && currentUser.id === selectedDivision.captain_profile_id);
+
     const leader = rosterSorted[0] ?? null;
     const topPintsPlayer = rosterSorted.reduce(
       (max, r) => (max == null || r.pints > max.pints ? r : max),
@@ -11539,8 +11606,8 @@ const App = () => {
               {getDivisionHighlights(selectedDivision.name, selectedTournament.name)}
             </p>
           </div>
-          {/* Panel fijo “Buscando rival” */}
-          {selectedDivision && selectedTournament && (
+          {/* Panel fijo “Buscando rival” (oculto: ver SHOW_SEEKING_OPPONENT_PANEL en lib/constants.ts) */}
+          {SHOW_SEEKING_OPPONENT_PANEL && selectedDivision && selectedTournament && (
             <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-6">
               <div className="font-semibold mb-2">Partidos buscando rival</div>
               <div className="space-y-2">
@@ -11761,6 +11828,62 @@ const App = () => {
                     </span>
                   </div>
                 </div>
+
+                {/* Avance de partidos de la división (igual que en la vista del torneo) */}
+                {divProgress && divProgress.expected > 0 && (
+                  <div className="mt-6">
+                    <div className="flex items-center justify-between text-xs text-gray-600 mb-1">
+                      <span>Avance de partidos</span>
+                      <span className="font-semibold text-gray-800">
+                        {divProgress.played}/{divProgress.expected} · {divProgress.percent}%
+                      </span>
+                    </div>
+                    <div className="h-2 rounded-full bg-gray-100 overflow-hidden" role="progressbar" aria-valuenow={divProgress.percent} aria-valuemin={0} aria-valuemax={100} aria-label="Avance de partidos">
+                      <div className="h-full rounded-full bg-emerald-500 transition-all duration-500" style={{ width: `${divProgress.percent}%` }} />
+                    </div>
+                  </div>
+                )}
+
+                {/* Fichas de jugador: barra para todos; la lista de pendientes, solo para quien puede avisarles */}
+                {divProfiles.total > 0 && (
+                  <div className="mt-4">
+                    <div className="flex items-center justify-between text-xs text-gray-600 mb-1" title="Cuenta como completa desde el 50% de los campos">
+                      <span>Fichas de jugador completas</span>
+                      <span className="font-semibold text-gray-800">
+                        {divProfiles.complete}/{divProfiles.total} · {divProfiles.percent}%
+                      </span>
+                    </div>
+                    <div className="h-2 rounded-full bg-gray-100 overflow-hidden" role="progressbar" aria-valuenow={divProfiles.percent} aria-valuemin={0} aria-valuemax={100} aria-label="Fichas completas">
+                      <div className="h-full rounded-full bg-blue-500 transition-all duration-500" style={{ width: `${divProfiles.percent}%` }} />
+                    </div>
+                    {canSeeProfileStatus && (divProfiles.withoutCard > 0 || divProfiles.incomplete > 0) && (
+                      <details className="mt-2 group">
+                        <summary className="cursor-pointer select-none text-xs font-medium text-blue-700 hover:text-blue-900">
+                          Ver pendientes ({divProfiles.withoutCard + divProfiles.incomplete})
+                        </summary>
+                        <ul className="mt-2 space-y-1">
+                          {activePlayers
+                            .filter(p => !divProfiles.byId[p.id]?.ok)
+                            .sort((x, y) => (divProfiles.byId[x.id]?.percent ?? 0) - (divProfiles.byId[y.id]?.percent ?? 0))
+                            .map(p => {
+                              const st = divProfiles.byId[p.id];
+                              return (
+                                <li key={p.id} className="flex items-center justify-between gap-2 text-xs">
+                                  <span className="truncate text-gray-700">{uiName(p.name)}</span>
+                                  <span
+                                    className={`shrink-0 rounded border px-1.5 py-0.5 ${st?.hasCard ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-800 border-rose-200'}`}
+                                    title={st?.hasCard ? `Falta: ${st.missing.join(', ')}` : 'Aún no creó su ficha'}
+                                  >
+                                    {st?.hasCard ? `Ficha ${st.percent}%` : 'Sin ficha'}
+                                  </span>
+                                </li>
+                              );
+                            })}
+                        </ul>
+                      </details>
+                    )}
+                  </div>
+                )}
 
                 {(() => {
                   const divCaptain = selectedDivision.captain_profile_id

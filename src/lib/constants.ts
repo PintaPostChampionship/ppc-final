@@ -143,3 +143,6 @@ export const BOOKING_VENUES = {
     defaultPreferences: ['Reservoir 1', 'Reservoir 2', 'Reservoir 3'],
   },
 } as const;
+
+/** Panel "Partidos buscando rival" dentro de la división. Oculto por ahora; poner en true para volver a mostrarlo. */
+export const SHOW_SEEKING_OPPONENT_PANEL = false;
