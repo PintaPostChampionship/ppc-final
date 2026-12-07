@@ -30,6 +30,12 @@
   --brand-900: 78 31 15;
 }
 
+/* Fondo de respaldo: si queda algún borde sin cubrir (barra del navegador móvil,
+   rebote al hacer scroll), se ve el verde oscuro del tema y no un tono claro. */
+html {
+  background-color: rgb(var(--brand-900));
+}
+
 /* Desktop: push content when nav sidebar is open */
 @media (min-width: 1024px) {
   body.nav-open > #root > div {
