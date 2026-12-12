@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../lib/supabaseClient';
+import { UsagePanel } from './UsagePanel';
+import { track } from '../lib/usage';
 import { OrganizerPanel } from './organizer/OrganizerPanel';
 import { useRemembered } from './organizer/remember';
 import { divisionRank, compareDivisions } from '../lib/displayUtils';
@@ -83,7 +85,8 @@ export function AdminDashboard({
     return leagueTournaments.find(t => t.status === 'active')?.id || leagueTournaments[0]?.id || '';
   });
 
-  const [dashboardTab, setDashboardTab] = useRemembered<'progress' | 'settings' | 'manage'>('dashboard-tab', 'progress');
+  const [dashboardTab, setDashboardTab] = useRemembered<'progress' | 'settings' | 'manage' | 'usage'>('dashboard-tab', 'progress');
+  useEffect(() => { track(('admin_tab_' + dashboardTab) as any); }, [dashboardTab]);
 
   // Persist selection
   useEffect(() => {
@@ -100,7 +103,7 @@ export function AdminDashboard({
     ? activeLeagueTournaments.map(t => t.id)
     : [selectedTournamentId];
 
-  const tournamentSelect = dashboardTab !== 'manage' ? (
+  const tournamentSelect = dashboardTab !== 'manage' && dashboardTab !== 'usage' ? (
     <select
       value={selectedTournamentId}
       onChange={e => setSelectedTournamentId(e.target.value)}
@@ -171,6 +174,18 @@ export function AdminDashboard({
               🛠️ Gestión
             </button>
           )}
+          {isAdmin && (
+            <button
+              onClick={() => setDashboardTab('usage')}
+              className={`flex-1 py-2 text-sm font-semibold rounded-md transition ${
+                dashboardTab === 'usage'
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'text-gray-500 hover:text-emerald-700'
+              }`}
+            >
+              📊 Uso
+            </button>
+          )}
         </div>
 
         {dashboardTab === 'progress' && (<>
@@ -213,6 +228,8 @@ export function AdminDashboard({
             onDataChanged={onDataChanged}
           />
         )}
+
+        {dashboardTab === 'usage' && isAdmin && <UsagePanel />}
 
         {dashboardTab === 'manage' && isOrganizer && (
           <OrganizerPanel

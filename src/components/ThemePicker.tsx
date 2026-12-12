@@ -1,10 +1,11 @@
 import { useState } from 'react';
+import { track } from '../lib/usage';
 import { THEMES, applyTheme, readTheme, saveTheme, type ThemeId } from '../lib/theme';
 
 /** Selector de color de la web (se guarda en este dispositivo). */
 export function ThemePicker() {
   const [theme, setTheme] = useState<ThemeId>(readTheme);
-  const pick = (id: ThemeId) => { setTheme(id); saveTheme(id); applyTheme(id); };
+  const pick = (id: ThemeId) => { setTheme(id); saveTheme(id); applyTheme(id); track('act_theme_change'); };
 
   return (
     <div className="flex items-center gap-3 px-4 py-2 mb-1" role="radiogroup" aria-label="Apariencia">

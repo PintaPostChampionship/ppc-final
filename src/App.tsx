@@ -33,6 +33,7 @@ import { GoatRegistration } from './components/GoatRegistration';
 import { ForestCupRegistration } from './components/ForestCupRegistration';
 import { ProfileNudgeBanner } from './components/ProfileNudgeBanner';
 import { ThemePicker } from './components/ThemePicker';
+import { track, type UsageEvent } from './lib/usage';
 import { matchProgress, matchesPerOpponent } from './lib/divisionProgress';
 import { divisionProfileSummary } from './lib/profileCompletion';
 import { isRegistrationOpen, isClosedError } from './lib/organizerUtils';
@@ -184,6 +185,18 @@ const App = () => {
   const [pickedTournamentId, setPickedTournamentId] = useState<string>('');
   const [pickedDivisionId, setPickedDivisionId] = useState<string>('');
   const [selectedTournament, setSelectedTournament] = useState<Tournament | null>(null);
+
+  // Uso anónimo: qué sección está viendo la persona (contadores agregados, sin datos personales)
+  const currentUsageView: UsageEvent =
+    showAdminDashboard ? 'view_admin' :
+    showHallOfFameView ? 'view_hall_of_fame' :
+    showHistoricTournaments ? 'view_historic' :
+    (showCourtFinder || showBuscarClases || showMap) ? 'view_courts' :
+    (showMarcador || showMonitor) ? 'view_scoreboard' :
+    selectedPlayer ? 'view_player' :
+    selectedDivision ? 'view_division' :
+    selectedTournament ? 'view_tournament' : 'view_home';
+  useEffect(() => { track(currentUsageView); }, [currentUsageView]);
   const [tournamentTab, setTournamentTab] = useState<'overview' | 'playoffs' | 'play'>('overview');
   const [playoffsDivisionFilter, setPlayoffsDivisionFilter] = useState<string>('all');
 
@@ -2422,6 +2435,7 @@ const App = () => {
           }
         }
         
+        track('act_register');
         alert('¡Registro exitoso! Revisa tu email para verificar la cuenta y luego inicia sesión.');
         setLoginView(true);
         setRegistrationStep(1);
@@ -2927,6 +2941,7 @@ const App = () => {
 
       if (error) throw error;
 
+      track('act_join_tournament');
       alert('¡Te registraste exitosamente en el nuevo torneo!');
       setShowJoinModal(false);
       setNewRegistration({ tournamentId: '', divisionId: '' });
@@ -4536,6 +4551,7 @@ const App = () => {
     let msg = formatPendingShare(m);
     const siteUrl = window.location.origin;
     msg = `${msg}\n\n${siteUrl}`;
+    track('act_share_match');
     safeShareOnWhatsApp(msg);
   }
 
@@ -5071,6 +5087,7 @@ const App = () => {
         time: ''
       }));
       setSelectedMatchForResult(null);
+      track('act_submit_result');
 
       // 🔹 Advance winner in brackets if this is a playoff or knockout match
       const playedMatch = existing || matches.find(m => m.id === matchId);
@@ -5186,6 +5203,7 @@ const App = () => {
       if (error) throw error;
 
       await fetchData(session?.user.id);
+      track('act_schedule_match');
       alert(status === 'scheduled' ? 'Match scheduled!' : 'Match published as pending!');
 
       // Fire-and-forget push notification when match is scheduled with both players
@@ -5850,6 +5868,7 @@ const App = () => {
         // Refresh data
         loadInitialData(session?.user.id);
         
+        track('act_profile_save');
         setEditProfile(false);
       } catch (err: any) {
         setError(err.message);
