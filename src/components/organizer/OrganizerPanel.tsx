@@ -55,6 +55,11 @@ export function OrganizerPanel({ isAdmin, profiles, matches, onEditSchedule, onE
           </button>
         ))}
       </div>
+      {!isAdmin && (
+        <p className="mb-4 text-xs text-gray-600">
+          Los torneos finalizados son de solo lectura para organizadores: solo un admin puede modificarlos.
+        </p>
+      )}
       {section === 'players' && <PlayersSection profiles={profiles} {...rest} />}
       {section === 'tournaments' && <TournamentsSection profiles={profiles} {...rest} />}
       {section === 'brackets' && <BracketsSection profiles={profiles} matches={matches} {...rest} />}
